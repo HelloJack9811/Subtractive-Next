@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="report" data-vocab="mono-grid" data-accent="surgical" data-status-style="dot" data-radius="sharp" data-view="final">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubNext 需求拷问 · MinSynth</title>
+<!--
+  Layout & typography: Studio Press (https://github.com/PuArchitect/studio-press)
+  Vocabulary: mono-grid · Archetype: report · Single accent: surgical (#EB4433)
+  Offline single-file; zero external requests; all interactive logic inline.
+-->
+<style>
+@layer reset, constitution, vocabulary, components, archetype, print, review;
+
+/* ==========================================================================
+   1. RESET LAYER
+   ========================================================================== */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; }
+  h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  img, svg, picture, canvas { display: block; max-width: 100%; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  table { border-collapse: collapse; border-spacing: 0; }
+}
+
+/* ==========================================================================
+   2. CONSTITUTION LAYER — Studio Press tokens
+   ========================================================================== */
+@layer constitution {
+  :root {
+    /* Typography stacks */
+    --font-sans: "Noto Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+    --font-mono: "Noto Sans Mono", "IBM Plex Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
+    --font-editorial-title: var(--font-sans);
+
+    /* 6-step accessible modular type scale (13px floor) */
+    --fs-micro: 0.8125rem;
+    --fs-eyebrow: 0.875rem;
+    --fs-sm: 0.90625rem;
+    --fs-body: 1rem;
+    --fs-h3: 1.1875rem;
+    --fs-h2: clamp(1.45rem, 2.2vw, 1.85rem);
+    --fs-h1: clamp(2.1rem, 3.6vw, 3.25rem);
+    --fs-kpi: clamp(2.1rem, 3.2vw, 3rem);
+
+    /* Strict 3-weight limit (NO 700/800/900) */
+    --fw-light: 300;
+    --fw-regular: 400;
+    --fw-medium: 500;
+
+    /* Letter spacing */
+    --ls-display: 0.01em;
+    --ls-heading: 0.02em;
+    --ls-body: 0.025em;
+    --ls-micro: 0.05em;
+    --ls-eyebrow: 0.08em;
+
+    /* Spacing rhythm */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 24px;
+    --sp-6: 32px;
+    --sp-7: 48px;
+    --sp-8: 64px;
+    --sp-9: 96px;
+
+    /* Hairlines & measure */
+    --rule-thin: 1px;
+    --rule-strong: 2px;
+    --measure-prose: 62ch;
+    --container-max: 1180px;
+
+    /* Fallback palette (overridden by vocabulary layer) */
+    --surface-canvas: #ffffff;
+    --surface-subtle: #f5f5f5;
+    --surface-elevated: #ffffff;
+    --surface-inverse: #0f0e12;
+    --ink-primary: #0f0e12;
+    --ink-secondary: #3f3f46;
+    --ink-muted: #595959;
+    --ink-inverse: #ffffff;
+    --hairline: #b2b2b2;
+    --hairline-soft: #e2e2e2;
+
+    /* Single accent (surgical, #EB4433) + AA-safe text companion */
+    --accent-custom: #eb4433;
+    --accent-ink-custom: #ffffff;
+    --accent-text-custom: #c83223;
+    --accent: #eb4433;
+    --accent-ink: #ffffff;
+    --accent-soft: #fdf0ee;
+    --accent-rule: #eb4433;
+    --accent-text: #c83223;
+
+    /* Sharp corner lock */
+    --r-struct: 0px;
+    --r-control: 0px;
+    --r-chip: 0px;
+    --r-cta: 0px;
+
+    --stickybar-h: 48px;
+  }
+
+  :root[data-radius="sharp"] {
+    --r-struct: 0px;
+    --r-control: 0px;
+    --r-chip: 0px;
+    --r-cta: 0px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-regular);
+    line-height: 1.68;
+    letter-spacing: var(--ls-body);
+    color: var(--ink-primary);
+    background-color: var(--surface-canvas);
+    font-feature-settings: "palt" 1, "tnum" 1;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    font-feature-settings: "palt" 1, "halt" 1;
+    text-wrap: pretty;
+  }
+  p { text-wrap: pretty; }
+  strong, b { font-weight: var(--fw-medium); }
+
+  .num, [data-num] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* ==========================================================================
+   3. VOCABULARY LAYER — mono-grid
+   ========================================================================== */
+@layer vocabulary {
+  :root[data-vocab="mono-grid"] {
+    --font-editorial-title: var(--font-sans);
+    --surface-canvas: #ffffff;
+    --surface-subtle: #f5f5f5;
+    --surface-elevated: #ffffff;
+    --surface-inverse: #0f0e12;
+    --ink-primary: #0f0e12;
+    --ink-secondary: #3f3f46;
+    --ink-muted: #595959;
+    --ink-inverse: #ffffff;
+    --hairline: #b2b2b2;
+    --hairline-soft: #e2e2e2;
+  }
+
+  :root[data-vocab="mono-grid"][data-accent="surgical"] {
+    --accent: var(--accent-custom, #eb4433);
+    --accent-ink: var(--accent-ink-custom, #ffffff);
+    --accent-soft: color-mix(in srgb, var(--accent-custom, #eb4433) 10%, transparent);
+    --accent-rule: var(--accent-custom, #eb4433);
+    --accent-text: var(--accent-text-custom, var(--accent-custom, #c83223));
+  }
+}
+
+/* ==========================================================================
+   4. COMPONENTS LAYER
+   ========================================================================== */
+@layer components {
+  .sp-page {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--sp-6);
+  }
+
+  .sp-frame {
+    padding-block: var(--sp-7);
+    border-bottom: var(--rule-thin) solid var(--hairline-soft);
+    position: relative;
+    scroll-margin-top: calc(var(--stickybar-h) + 12px);
+  }
+  .sp-frame:last-of-type { border-bottom: none; }
+
+  /* ---------- Sticky workbar ---------- */
+  .sp-workbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface-canvas);
+    border-bottom: var(--rule-thin) solid var(--ink-primary);
+  }
+  .sp-workbar-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    min-height: var(--stickybar-h);
+    padding-block: 6px;
+  }
+  .wb-id {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .wb-brand {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .wb-meta {
+    font-size: var(--fs-micro);
+    color: var(--ink-muted);
+    letter-spacing: var(--ls-micro);
+    white-space: nowrap;
+  }
+  .wb-progress {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  .wb-label {
+    font-size: var(--fs-micro);
+    color: var(--ink-muted);
+    letter-spacing: var(--ls-eyebrow);
+  }
+  .wb-stat {
+    font-size: var(--fs-sm);
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .wb-stat .num { font-weight: var(--fw-medium); }
+  .wb-gauge {
+    width: 140px;
+    height: 3px;
+    background: var(--hairline-soft);
+    position: relative;
+    overflow: hidden;
+  }
+  .wb-gauge-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .wb-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    flex: 0 0 auto;
+  }
+
+  /* ---------- 2-tier topbar ---------- */
+  .sp-topbar {
+    border: var(--rule-thin) solid var(--ink-primary);
+    border-radius: var(--r-struct);
+    background: var(--surface-elevated);
+  }
+  .sp-topbar-primary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 44px;
+    padding: 8px var(--sp-4);
+    background: var(--surface-inverse);
+    color: var(--ink-inverse);
+  }
+  .sp-brand {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-regular);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+  .sp-topbar-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-inverse);
+  }
+  .sp-topbar-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: var(--rule-thin) solid var(--ink-primary);
+  }
+  .sp-topbar-nav--five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sp-topbar-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    min-height: 40px;
+    padding: 6px var(--sp-3);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-regular);
+    color: var(--ink-primary);
+    border-right: var(--rule-thin) solid var(--hairline-soft);
+    border-bottom: var(--rule-thin) solid var(--hairline-soft);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .sp-topbar-nav--five .sp-topbar-nav-item:nth-child(5n) { border-right: none; }
+  .sp-topbar-nav--five .sp-topbar-nav-item:nth-child(n + 6) { border-bottom: none; }
+  .sp-topbar-nav-item:hover,
+  .sp-topbar-nav-item.is-active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .nav-idx {
+    font-family: var(--font-mono);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    margin-right: 4px;
+  }
+  .nav-count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    opacity: 0.82;
+    white-space: nowrap;
+  }
+  .sp-topbar-nav-item.is-done .nav-count { opacity: 1; }
+
+  /* ---------- Report masthead ---------- */
+  .sp-report-masthead {
+    padding-top: var(--sp-5);
+    padding-bottom: var(--sp-6);
+    border-bottom: var(--rule-thin) solid var(--hairline);
+  }
+  .sp-report-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-5);
+    margin-top: var(--sp-6);
+  }
+  .sp-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  .sp-display-title {
+    font-family: var(--font-editorial-title);
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-light);
+    line-height: 1.12;
+    letter-spacing: var(--ls-display);
+    color: var(--ink-primary);
+    margin-top: 10px;
+  }
+  .sp-report-subtitle {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-body);
+    line-height: 1.68;
+    color: var(--ink-secondary);
+    max-width: var(--measure-prose);
+  }
+  .sp-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    flex: 0 0 auto;
+  }
+  .sp-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    border: var(--rule-thin) solid var(--hairline);
+    border-radius: var(--r-chip);
+    background: var(--surface-elevated);
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .sp-report-meta-grid {
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-4);
+    border-top: var(--rule-thin) solid var(--hairline-soft);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
+  .sp-meta-k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    color: var(--ink-muted);
+  }
+  .sp-meta-v {
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+    color: var(--ink-primary);
+  }
+  .mast-actions {
+    margin-top: var(--sp-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .mast-note {
+    font-size: var(--fs-micro);
+    color: var(--ink-muted);
+    letter-spacing: var(--ls-micro);
+  }
+
+  /* ---------- Buttons / chips ---------- */
+  .sp-cta {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    padding: 8px 16px;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.02em;
+    border: var(--rule-thin) solid var(--ink-primary);
+    border-radius: var(--r-cta);
+    background: transparent;
+    color: var(--ink-primary);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  .sp-cta:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .sp-cta--solid {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+  .sp-cta--solid:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .sp-cta--sm { padding: 5px 10px; font-size: var(--fs-micro); }
+  .sp-cta--danger { border-color: var(--hairline); color: var(--ink-muted); }
+  .sp-cta--danger:hover {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+  .sp-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.03em;
+    border: var(--rule-thin) solid var(--hairline);
+    border-radius: var(--r-control);
+    background: var(--surface-elevated);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  .sp-chip:hover { border-color: var(--ink-primary); color: var(--ink-primary); }
+  .sp-chip.is-active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  /* ---------- Section header ---------- */
+  .sp-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    min-height: 52px;
+    padding-block: var(--sp-2);
+    border-top: var(--rule-thin) solid var(--hairline);
+    border-bottom: var(--rule-thin) solid var(--hairline);
+    margin-bottom: var(--sp-4);
+  }
+  .sp-section-head--sticky {
+    position: sticky;
+    top: var(--stickybar-h);
+    z-index: 20;
+    background: var(--surface-canvas);
+  }
+  .sp-section-head-main {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-4);
+    min-width: 0;
+  }
+  .sp-section-idx {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    color: var(--accent-text);
+    padding-right: var(--sp-3);
+    border-right: var(--rule-thin) solid var(--hairline);
+    flex: 0 0 auto;
+  }
+  .sp-section-title {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.035em;
+    color: var(--ink-primary);
+  }
+  .sp-section-aside {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-muted);
+    letter-spacing: 0.045em;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .sec-head { cursor: pointer; user-select: none; }
+  .sec-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .sec-chev { display: inline-block; transition: transform 0.2s ease; }
+  .sec.collapsed .sec-chev { transform: rotate(-90deg); }
+  .sec.collapsed .sec-body,
+  .sec.collapsed .sec-blurb { display: none; }
+  .sec.collapsed .sp-section-head { margin-bottom: 0; }
+  .sec-blurb {
+    font-size: var(--fs-body);
+    line-height: 1.68;
+    color: var(--ink-secondary);
+    max-width: var(--measure-prose);
+    margin-bottom: var(--sp-5);
+  }
+
+  /* ---------- Question block ---------- */
+  .q {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: var(--sp-5);
+    padding-block: var(--sp-5);
+    border-bottom: var(--rule-thin) solid var(--hairline-soft);
+  }
+  .q:last-child { border-bottom: none; }
+  .q-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+  }
+  .q-id {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.04em;
+    color: var(--ink-primary);
+    border: var(--rule-thin) solid var(--hairline);
+    padding: 2px 8px;
+    background: var(--surface-subtle);
+  }
+  .q-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+  .q-main { min-width: 0; }
+  .q-title {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    line-height: 1.55;
+    letter-spacing: var(--ls-body);
+    color: var(--ink-primary);
+  }
+  .q-hint {
+    margin-top: var(--sp-2);
+    padding-left: var(--sp-3);
+    border-left: var(--rule-strong) solid var(--hairline);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-muted);
+    max-width: var(--measure-prose);
+  }
+  .q-hint b { font-weight: var(--fw-medium); color: var(--ink-secondary); }
+
+  .opts {
+    margin-top: var(--sp-3);
+    border-top: var(--rule-thin) solid var(--hairline-soft);
+  }
+  .opt {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding: 10px var(--sp-3);
+    border-bottom: var(--rule-thin) solid var(--hairline-soft);
+    border-left: var(--rule-strong) solid transparent;
+    cursor: pointer;
+    background: var(--surface-elevated);
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .opt:hover { background: var(--surface-subtle); }
+  .opt:has(input:checked) {
+    background: var(--surface-subtle);
+    border-left-color: var(--accent);
+  }
+  .opt:has(input:focus-visible) {
+    outline: var(--rule-strong) solid var(--accent);
+    outline-offset: -2px;
+  }
+  .opt input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .mark {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin-top: 4px;
+    border: var(--rule-thin) solid var(--ink-secondary);
+    background: var(--surface-elevated);
+    position: relative;
+  }
+  .opt:has(input:checked) .mark {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+  }
+  .opt:has(input:checked) .mark::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background: var(--accent-ink);
+  }
+  .opt-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .opt-label {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--ink-primary);
+  }
+  .opt:has(input:checked) .opt-label { font-weight: var(--fw-medium); }
+  .opt-desc {
+    font-size: var(--fs-micro);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .opt-rec {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    color: var(--ink-muted);
+    white-space: nowrap;
+    margin-top: 3px;
+  }
+  .opt-rec::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+  }
+
+  .note-row { margin-top: var(--sp-3); }
+  .note-toggle {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-micro);
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .note-toggle:hover { color: var(--ink-primary); text-decoration: underline; }
+  .note-wrap { margin-top: var(--sp-2); }
+  .note-wrap[hidden] { display: none; }
+
+  textarea.q-text-area,
+  .note-wrap textarea {
+    width: 100%;
+    display: block;
+    background: var(--surface-elevated);
+    border: var(--rule-thin) solid var(--hairline);
+    border-radius: var(--r-control);
+    padding: 10px var(--sp-3);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-primary);
+  }
+  textarea.q-text-area { min-height: 90px; resize: vertical; margin-top: var(--sp-3); }
+  .note-wrap textarea { min-height: 64px; resize: vertical; background: var(--surface-subtle); }
+  textarea::placeholder { color: var(--ink-muted); }
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* ---------- Context / epistemic split ---------- */
+  .sp-epistemic-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: var(--rule-thin) solid var(--hairline);
+    border-bottom: var(--rule-thin) solid var(--hairline);
+    border-left: var(--rule-strong) solid var(--accent);
+    background: var(--surface-subtle);
+    border-radius: var(--r-struct);
+  }
+  .sp-epistemic-col { padding: var(--sp-4) var(--sp-5); }
+  .sp-epistemic-col:first-child { border-right: var(--rule-thin) solid var(--hairline-soft); }
+  .sp-epistemic-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-micro);
+    color: var(--accent-text);
+    margin-bottom: var(--sp-3);
+  }
+  .sp-given-list li {
+    display: flex;
+    gap: var(--sp-3);
+    padding-block: 8px;
+    border-bottom: var(--rule-thin) solid var(--hairline-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+  .sp-given-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .given-idx {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-muted);
+    padding-top: 2px;
+    flex: 0 0 auto;
+  }
+  .sp-legend-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding-block: 8px;
+    border-bottom: var(--rule-thin) solid var(--hairline-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+  .sp-legend-list li:last-child { border-bottom: none; }
+  .legend-mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-micro);
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .sp-legend-list .q-flag,
+  .sp-legend-list .opt-rec { flex: 0 0 62px; margin-top: 0; padding-top: 2px; }
+  .sp-context-note {
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-3);
+    border-top: var(--rule-thin) solid var(--hairline-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- Evidence footer ---------- */
+  .sp-evidence-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-muted);
+    letter-spacing: var(--ls-micro);
+  }
+  .sp-footer { padding-block: var(--sp-6); border-bottom: none; }
+
+  /* ---------- Export modal ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 14, 18, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    width: min(880px, 100%);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-canvas);
+    border: var(--rule-thin) solid var(--ink-primary);
+    padding: var(--sp-5);
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-4);
+  }
+  .modal-title {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-regular);
+    letter-spacing: var(--ls-body);
+    margin-top: 4px;
+    color: var(--ink-primary);
+  }
+  .modal-close {
+    appearance: none;
+    background: transparent;
+    border: var(--rule-thin) solid var(--hairline);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    color: var(--ink-primary);
+    flex: 0 0 auto;
+  }
+  .modal-close:hover {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+  .modal-desc {
+    margin-top: var(--sp-3);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .modal-tabs {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+  }
+  .modal textarea {
+    flex: 1;
+    min-height: 280px;
+    margin-top: var(--sp-3);
+    width: 100%;
+    background: var(--surface-subtle);
+    border: var(--rule-thin) solid var(--hairline);
+    border-radius: var(--r-control);
+    padding: var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    line-height: 1.6;
+    color: var(--ink-primary);
+    resize: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .modal textarea:focus { outline: none; border-color: var(--ink-primary); }
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+  }
+  .modal-actions .spacer { flex: 1; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 12px);
+    background: var(--surface-inverse);
+    color: var(--ink-inverse);
+    border: var(--rule-thin) solid var(--surface-inverse);
+    padding: 10px 16px;
+    font-size: var(--fs-sm);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+    max-width: calc(100vw - 40px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ==========================================================================
+   5. ARCHETYPE LAYER — report canvas
+   ========================================================================== */
+@layer archetype {
+  :root[data-archetype="report"] .sp-page { max-width: 1120px; }
+}
+
+/* ==========================================================================
+   6. PRINT LAYER — clean A4 output
+   ========================================================================== */
+@layer print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 13mm 16mm 13mm;
+  }
+  @media print {
+    body { background: #ffffff; color: #0f0e12; }
+    .sp-page { max-width: none; padding-inline: 0; }
+    .sp-workbar,
+    .sp-topbar-nav,
+    .mast-actions,
+    .note-toggle,
+    .note-wrap,
+    .modal-backdrop,
+    .toast { display: none !important; }
+    .sp-section-head--sticky { position: static; }
+    .sp-frame { padding-block: 16px; }
+    .sp-frame,
+    .q,
+    .sp-epistemic-split { break-inside: avoid; page-break-inside: avoid; }
+    .sp-section-head { break-after: avoid; page-break-after: avoid; }
+    .opt { break-inside: avoid; page-break-inside: avoid; }
+  }
+}
+
+/* ==========================================================================
+   7. REVIEW LAYER
+   ========================================================================== */
+@layer review {}
+
+@media screen and (max-width: 900px) {
+  .sp-page { padding-inline: 16px; }
+  .wb-meta, .wb-label { display: none; }
+  .wb-gauge { width: 72px; }
+  .sp-workbar-inner { gap: 10px; }
+  .sp-topbar-nav--five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-topbar-nav--five .sp-topbar-nav-item:nth-child(5n) { border-right: var(--rule-thin) solid var(--hairline-soft); }
+  .sp-topbar-nav--five .sp-topbar-nav-item:nth-child(2n) { border-right: none; }
+  .sp-topbar-nav--five .sp-topbar-nav-item:nth-child(n + 6) { border-bottom: var(--rule-thin) solid var(--hairline-soft); }
+  .sp-topbar-nav--five .sp-topbar-nav-item:nth-child(n + 9) { border-bottom: none; }
+  .sp-topbar-meta { display: none; }
+  .sp-report-title-row { flex-direction: column; }
+  .sp-report-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-section-head { position: static; flex-wrap: wrap; }
+  .sp-epistemic-split { grid-template-columns: 1fr; }
+  .sp-epistemic-col:first-child { border-right: none; border-bottom: var(--rule-thin) solid var(--hairline-soft); }
+  .q { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .q-aside { flex-direction: row; align-items: center; }
+  .wb-actions { gap: 6px; }
+}
+@media screen and (max-width: 640px) {
+  .sp-workbar-inner { flex-wrap: wrap; padding-block: 8px; }
+  .wb-progress { margin-left: 0; }
+  .wb-actions { width: 100%; }
+  .wb-actions .sp-cta { flex: 1 1 auto; }
+  .sp-display-title { font-size: var(--fs-h2); }
+  .sp-section-aside { width: 100%; justify-content: space-between; }
+  .modal { padding: var(--sp-4); }
+}
+</style>
+</head>
+<body>
+
+<div class="sp-workbar" id="workbar">
+  <div class="sp-page sp-workbar-inner">
+    <div class="wb-id">
+      <span class="wb-brand">SubNext · Requirements Grill</span>
+      <span class="wb-meta">MIN-SYNTH / REPORT</span>
+    </div>
+    <div class="wb-progress" aria-live="polite">
+      <span class="wb-label">ANSWERED</span>
+      <span class="wb-stat"><span class="num" id="ans-count">0</span> / <span id="ans-total">66</span></span>
+      <div class="wb-gauge" aria-hidden="true"><div class="wb-gauge-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="wb-actions">
+      <button class="sp-cta sp-cta--sm" id="fill-rec" type="button">填入未答项推荐值</button>
+      <button class="sp-cta sp-cta--sm" id="toggle-all" type="button">全部折叠</button>
+      <button class="sp-cta sp-cta--solid sp-cta--sm" id="open-export" type="button">导出答案</button>
+    </div>
+  </div>
+</div>
+
+<main class="sp-page">
+
+  <header class="sp-report-masthead" data-frame="00" data-frame-title="问卷抬头与导航">
+    <nav class="sp-topbar" aria-label="问卷板块导航">
+      <div class="sp-topbar-primary">
+        <span class="sp-brand">studio press · subnext requirements grill</span>
+        <div class="sp-topbar-meta">
+          <span>DOC: MIN-SYNTH-SUBNEXT-GRILL</span>
+          <span>ARCHETYPE: REPORT</span>
+          <span>VOCAB: MONO-GRID</span>
+        </div>
+      </div>
+      <div class="sp-topbar-nav sp-topbar-nav--five" id="topbar-nav"></div>
+    </nav>
+
+    <div class="sp-report-title-row">
+      <div>
+        <div class="sp-eyebrow">REQUIREMENTS GRILL · 减法合成器架构前置决策</div>
+        <h1 class="sp-display-title">SubNext 需求拷问</h1>
+        <p class="sp-report-subtitle">
+          你画的图定下了骨架，但减法合成器真正麻烦的是骨架缝里的决定：路由是加法还是乘法、LFO 归声部还是全局、FX 在总线还是声部里、包络和力度怎么相遇。下面按 10 个板块逐题确认；没想好的题直接用推荐值，拿不准的写在补充里。答完导出给我，我再写正式架构。
+        </p>
+      </div>
+      <div class="sp-chip-row">
+        <span class="sp-stamp">阶段：需求确认</span>
+      </div>
+    </div>
+
+    <div class="sp-report-meta-grid">
+      <div>
+        <div class="sp-meta-k">板块</div>
+        <div class="sp-meta-v mono">10 SECTIONS</div>
+      </div>
+      <div>
+        <div class="sp-meta-k">题目</div>
+        <div class="sp-meta-v mono">66 QUESTIONS</div>
+      </div>
+      <div>
+        <div class="sp-meta-k">关键决策</div>
+        <div class="sp-meta-v mono">26 CRITICAL</div>
+      </div>
+      <div>
+        <div class="sp-meta-k">记录方式</div>
+        <div class="sp-meta-v">本机浏览器自动保存 · 导出 Markdown / JSON</div>
+      </div>
+    </div>
+
+    <div class="mast-actions">
+      <button class="sp-cta sp-cta--solid" id="open-export-top" type="button">导出答案</button>
+      <span class="mast-note">答案自动保存在本机浏览器（localStorage），刷新不丢；全部填完复制 Markdown 交回助手即可。</span>
+    </div>
+  </header>
+
+  <section class="sp-frame" id="context" data-frame="00" data-frame-title="已知骨架与填写方式">
+    <div class="sp-section-head">
+      <div class="sp-section-head-main">
+        <span class="sp-section-idx">00</span>
+        <span class="sp-section-title">图上已经明确的骨架与填写方式</span>
+      </div>
+      <div class="sp-section-aside"><span>GIVEN &amp; HOW TO READ</span></div>
+    </div>
+
+    <div class="sp-epistemic-split">
+      <div class="sp-epistemic-col">
+        <div class="sp-epistemic-label">图上已明确 · 默认按此理解</div>
+        <ul class="sp-given-list">
+          <li><span class="given-idx">01</span><span><strong>声源</strong>：2 × OSC（sine / triangle / 50% pulse / 25% pulse / saw 五档离散波形）+ White / Pink 噪声发生器，线性混合。</span></li>
+          <li><span class="given-idx">02</span><span><strong>音色链</strong>：Mix → HPF → LPF（带 Drive）→ Amp（固定 ADSR 包络，不参与路由）→ FX1 → FX2 → Output。</span></li>
+          <li><span class="given-idx">03</span><span><strong>效果</strong>：FX1 = Chorus / Ensemble / Phaser / Off 四选一；FX2 = Delay。</span></li>
+          <li><span class="given-idx">04</span><span><strong>调制</strong>：LFO1、LFO2、EG2、Velocity、ModWheel 及其他 MIDI 信号 → Router → 指定目标。</span></li>
+          <li><span class="given-idx">05</span><span><strong>仓库现状</strong>：<span class="mono">third_party/JUCE/9.0.5</span> 已就位，尚无构建脚本与源码。</span></li>
+        </ul>
+      </div>
+      <div class="sp-epistemic-col">
+        <div class="sp-epistemic-label">填写方式与图例</div>
+        <ul class="sp-legend-list">
+          <li><span class="q-flag"><i class="dot" aria-hidden="true"></i>关键</span><span>答案会显著改变架构走法，建议重点确认。</span></li>
+          <li><span class="opt-rec">推荐</span><span>建议默认值；顶部「填入未答项推荐值」可一键铺底，再逐题修改。</span></li>
+          <li><span class="legend-mono">补充</span><span>每题下方可展开备注，写顾虑、条件或选项之外的答案。</span></li>
+        </ul>
+        <p class="sp-context-note">
+          答案保存在当前浏览器，刷新不丢。填完点右上角「导出答案」复制 Markdown，或下载 <span class="mono">subnext-answers.md</span> 放进 <span class="mono">E:\MinSynth\docs\</span>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div id="main"></div>
+
+  <footer class="sp-frame sp-footer">
+    <div class="sp-evidence-foot">
+      <span>SUBNEXT · REQUIREMENTS GRILL · V1.0</span>
+      <span>排版规范：Studio Press · mono-grid · report</span>
+      <span>答案保存在本机浏览器 · 导出 Markdown / JSON</span>
+    </div>
+  </footer>
+
+</main>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div>
+        <div class="sp-eyebrow">EXPORT · 导出答案</div>
+        <h2 id="modal-title" class="modal-title">选择格式，复制或下载</h2>
+      </div>
+      <button class="modal-close" id="modal-close" type="button" title="关闭" aria-label="关闭">✕</button>
+    </div>
+    <p class="modal-desc" id="modal-desc">复制 Markdown 直接粘贴给助手即可；JSON 方便留档或脚本读取。</p>
+    <div class="modal-tabs">
+      <button class="sp-chip is-active" data-format="md" type="button">Markdown</button>
+      <button class="sp-chip" data-format="json" type="button">JSON</button>
+    </div>
+    <textarea id="export-text" readonly spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <button class="sp-cta sp-cta--solid" id="copy-btn" type="button">复制 Markdown</button>
+      <button class="sp-cta" id="download-btn" type="button">下载 .md</button>
+      <span class="spacer"></span>
+      <button class="sp-cta sp-cta--danger" id="clear-btn" type="button">清空全部答案</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const DATA = [
+{
+  id:"A", title:"项目定位与边界",
+  blurb:"先把「为什么做、给谁用、做到哪算完」定下来。这些问题决定我们在哪些地方舍得下复杂度，哪些地方先留接口。",
+  questions:[
+    { id:"A1", type:"single", critical:true,
+      title:"这个项目对你来说，首要目标是什么？",
+      hint:"不同目标会改变架构取舍：教学清晰、功能完整、可维护发布，三者的优先级不一样。选最主要的一个，其余写在补充说明里。",
+      options:[
+        {value:"learn", label:"学习 / 练手", desc:"想把减法合成器每个环节亲手写透，架构为理解服务"},
+        {value:"portfolio", label:"作品集 / 展示", desc:"音质、完成度、架构清晰度都要拿得出手", rec:true},
+        {value:"tool", label:"自己长期用的乐器", desc:"顺手出音色、稳定工作流优先"},
+        {value:"commercial", label:"商业发行", desc:"长期维护、兼容性、支持成本优先"}
+      ]},
+    { id:"A2", type:"multi", critical:true,
+      title:"首个可运行版本要产出哪些目标格式 / 平台？",
+      hint:"JUCE 同一套代码可以同时出多种格式；建议先主攻 Windows 并保持核心代码平台无关，macOS 以后加成本很低。",
+      options:[
+        {value:"vst3-win", label:"VST3（Windows 64-bit）", desc:"主要宿主形态", rec:true},
+        {value:"standalone-win", label:"Standalone（Windows 64-bit）", desc:"脱离 DAW 试音、开发调试都方便", rec:true},
+        {value:"clap", label:"CLAP", desc:"现代开放插件格式，可按需加"},
+        {value:"mac", label:"macOS（AU / VST3，后期）", desc:"核心代码保持平台无关即可"}
+      ]},
+    { id:"A3", type:"single", critical:true,
+      title:"工程与依赖策略：是否按「CMake + JUCE 9 + 自写全部 DSP，不引第三方 DSP 库」推进？",
+      hint:"仓库里已有 third_party/JUCE/9.0.5，本机有 CMake 4.4。JUCE 只负责插件封装、参数、GUI 基础、MIDI/音频 IO；DSP 自己写，架构最可控也最好讲清楚。",
+      options:[
+        {value:"cmake-zero", label:"是：CMake + JUCE 9 + 零第三方 DSP 依赖", desc:"所有振荡器、滤波器、包络、效果、路由均自写", rec:true},
+        {value:"cmake-smalllib", label:"是：但允许小型头文件库辅助", desc:"例如现成的重采样/滤波器参考实现，请在补充里说明"},
+        {value:"projucer", label:"用 Projucer 管理工程", desc:"JUCE 传统工程方式，不使用 CMake"}
+      ]},
+    { id:"A4", type:"single",
+      title:"SubNext 的音色气质最接近哪个方向？",
+      hint:"影响默认参数、饱和程度、Chorus/Ensemble 和滤波器的设计口味，不影响功能清单。",
+      options:[
+        {value:"juno", label:"经典 Roland Juno 系", desc:"DCO 味、HPF、Chorus/Ensemble 合唱感强", rec:true},
+        {value:"moog", label:"经典 Moog / Prophet 系", desc:"厚、饱和、略不精确"},
+        {value:"clean-digital", label:"现代干净数字减法", desc:"精确、透明、可预测"},
+        {value:"neutral", label:"不预设风格", desc:"中性、干净但有力"}
+      ]},
+    { id:"A5", type:"multi",
+      title:"v1 的“必须交付”清单：勾选没有它就不算完成的项目；未勾选的视为可以后加。",
+      hint:"这会直接决定第一阶段的开发顺序和架构深度。",
+      options:[
+        {value:"chain", label:"完整音色链", desc:"2 OSC + Noise → HPF → LPF → Amp → FX1 → FX2", rec:true},
+        {value:"mod", label:"完整调制系统", desc:"LFO×2 + EG2 + MIDI 源 + 路由槽（含 Via）", rec:true},
+        {value:"state", label:"预设状态保存/加载", desc:"宿主状态 + 预设文件导入导出", rec:true},
+        {value:"auto", label:"全部参数可宿主自动化", desc:"包括路由槽与 FX 参数", rec:true},
+        {value:"gui-resize", label:"可缩放 GUI", desc:"窗口尺寸可调、布局自适应", rec:true},
+        {value:"keyboard", label:"Standalone 屏幕键盘", desc:"无 MIDI 键盘时也能试音", rec:true},
+        {value:"factory", label:"工厂预设库 + 内置预设浏览器", desc:"分类、搜索、上一/下一"},
+        {value:"midilearn", label:"MIDI Learn（任意 CC 学习）", desc:"参数右键绑定 CC"},
+        {value:"mono", label:"Mono / Legato / Unison 模式", desc:"改变声部分配器"},
+        {value:"viz", label:"示波器 / 频谱等可视化", desc:"额外的 UI 工作量"}
+      ]},
+    { id:"A6", type:"single",
+      title:"许可与开源怎么处理？",
+      hint:"JUCE 的开源条款是 GPLv3（具体以 9.0.5 的 LICENSE 为准）；闭源发行需要 JUCE 商业许可。早期不必定死，但会影响是否引入外部代码。",
+      options:[
+        {value:"later", label:"个人项目、暂不公开，先按私有处理", desc:"以后需要再决定许可", rec:true},
+        {value:"gpl", label:"开源 GPLv3", desc:"与 JUCE GPL 条款兼容"},
+        {value:"permissive", label:"开源，但想用宽松许可（MIT / Apache）", desc:"需处理 JUCE 商业许可"},
+        {value:"commercial", label:"商业闭源", desc:"从一开始就避开 GPL 代码"}
+      ]}
+  ]
+},
+{
+  id:"B", title:"声部与总体信号流",
+  blurb:"声部怎么划分、立体声从哪开始、效果器挂在总线上还是塞进每个声部——这些决定整个引擎的模块边界。",
+  questions:[
+    { id:"B1", type:"single", critical:true,
+      title:"最大复音数（同时发声的声部数）定多少？",
+      hint:"16 声部在逐采样调制下依然很轻；更多声部主要增加 CPU 与调试面。建议做成编译期常量，以后好改。",
+      options:[
+        {value:"1", label:"1（纯单音）", desc:"最像老式单音合成器"},
+        {value:"8", label:"8"},
+        {value:"16", label:"16", desc:"现代插件的常见值，留足余量", rec:true},
+        {value:"32", label:"32"},
+        {value:"adjustable", label:"可调（1–32，随预设保存）"}
+      ]},
+    { id:"B2", type:"single",
+      title:"v1 是否需要 Mono / Legato / Unison？",
+      hint:"这些会改变声部分配器的接口与状态，但都可以在现有 Voice 架构上扩展，不必现在实现。",
+      options:[
+        {value:"none", label:"不需要，v1 只做标准复音", desc:"架构预留扩展点即可", rec:true},
+        {value:"mono", label:"需要 Mono / Legato", desc:"单音模式、连奏不重触发"},
+        {value:"unison", label:"需要 Unison", desc:"同音叠多个声部 + Detune / Spread"},
+        {value:"both", label:"两个都要"}
+      ]},
+    { id:"B3", type:"single", critical:true,
+      title:"信号链确认：Mix(OSC1+OSC2+Noise) → HPF → LPF → Amp → FX1 → FX2 → Output，固定串联、不可重排？",
+      hint:"固定链路能把参数绑定和实时调度写得非常简单；可重排链路需要图式路由和更多状态。",
+      options:[
+        {value:"serial", label:"是，固定串联", desc:"与图一致，v1 不做重排", rec:true},
+        {value:"parallel", label:"HPF / LPF 需要可并联或可交换顺序"},
+        {value:"branch", label:"需要干湿并联之类的分支结构"}
+      ]},
+    { id:"B4", type:"single",
+      title:"OSC1 / OSC2 / Noise 是否各有独立 Level 旋钮？混合时的固定 headroom 怎么处理？",
+      hint:"三个满幅源线性叠加最大到 3.0，必然要定一个衰减或饱和策略；这影响 VCA 前的动态余量。",
+      options:[
+        {value:"levels-thirds", label:"各有 Level，进入 VCA 前整体乘 1/3 预留 headroom", desc:"线性混合、不削波，单源 100% 时约为满幅的 1/3", rec:true},
+        {value:"levels-unscaled", label:"各有 Level，不固定缩放", desc:"靠用户自己留余量，可能削波"},
+        {value:"fixed-sum", label:"没有 Level 旋钮，三源固定等权相加"},
+        {value:"levels-softclip", label:"各有 Level，混合后加一级软削波 / 饱和"}
+      ]},
+    { id:"B5", type:"single", critical:true,
+      title:"HPF 和 LPF 的关系：串联的两个独立滤波器，还是单台多模式滤波器？",
+      hint:"你的图是「hi-pass filter（带 cutoff/resonance）→ lo-pass filter（带 cutoff/resonance/drive）」。",
+      options:[
+        {value:"two", label:"串联的两个独立滤波器：HPF → LPF", desc:"各自独立 Cutoff / Resonance，与图一致", rec:true},
+        {value:"multimode", label:"单台多模式滤波器", desc:"LP / HP / BP / Notch 选一个模式"},
+        {value:"both", label:"两者都要（可切换架构）", desc:"实现成本更高"}
+      ]},
+    { id:"B6", type:"single", critical:true,
+      title:"FX1、FX2 是全局总线效果，还是每个声部各放一份？",
+      hint:"全局总线便宜、尾音自然、能做真正的延迟尾音；per-voice 更「每声部独立」，但 CPU 高，声部被抢占时延迟会被切断，chorus 还会变成 16 份。",
+      options:[
+        {value:"global", label:"全局总线：所有声部混合后统一进 FX1 → FX2", desc:"经典合成器做法，推荐", rec:true},
+        {value:"pervoice", label:"Per-voice：每个声部独立效果", desc:"CPU 高、尾音随声部结束"},
+        {value:"hybrid", label:"混合：FX1 per-voice，FX2 全局"}
+      ]},
+    { id:"B7", type:"single",
+      title:"主输出级怎么做？Master Volume 和限幅 / 保护放在哪？",
+      hint:"延迟尾音要经过主输出；主音量放在 FX 之后，拧小音量才不会改变延迟反馈量。",
+      options:[
+        {value:"master-limiter", label:"FX2 之后：Master Volume 旋钮 + 软限幅保护", desc:"防止削波，也能兜住高反馈/高共振", rec:true},
+        {value:"master-only", label:"FX2 之后：只有 Master Volume，不做限幅"},
+        {value:"pre-fx", label:"FX 之前：Master Volume 作为送入效果器的电平"},
+        {value:"none", label:"不要 Master Volume，交给 DAW / 系统音量"}
+      ]},
+    { id:"B8", type:"single",
+      title:"立体声从哪一级开始？声部内部是否保持单声道？",
+      hint:"振荡器、滤波器、Amp 全单声道是最简单的；立体声宽度交给全局 FX 产生。",
+      options:[
+        {value:"mono-voice", label:"声部内全单声道；FX1 / FX2 产生立体声；最终输出立体声", desc:"最简单也最干净", rec:true},
+        {value:"stereo-voice", label:"声部内部就做立体声", desc:"例如每声部 pan、双振荡器分左右，成本与复杂度上升"}
+      ]},
+    { id:"B9", type:"single",
+      title:"声源是否严格限定为 2 OSC + Noise，不做 FM / Ring Mod / Sub Osc / 第三振荡器 / 硬同步？",
+      hint:"明确“不做什么”和“做什么”一样重要；若以后可能加，架构上留一个音源接口即可。",
+      options:[
+        {value:"strict", label:"严格限定，v1 只做这些", desc:"不预留额外音源", rec:true},
+        {value:"reserve-sub", label:"v1 只做这些，但架构预留 Sub Osc 之类的扩展点"},
+        {value:"extra", label:"希望 v1 就带某种额外音源", desc:"请在补充里说明"}
+      ]}
+  ]
+},
+{
+  id:"C", title:"振荡器与噪声",
+  blurb:"振荡器是“听起来贵不贵”的第一关：抗混叠、相位、调音范围、噪声细节。",
+  questions:[
+    { id:"C1", type:"single", critical:true,
+      title:"振荡器抗混叠（band-limiting）方案选哪档？",
+      hint:"5 档波形是离散的、没有 FM / 硬同步，所以 PolyBLEP 的性价比最高；naive 在高音锯齿 / 脉冲上会有明显金属混叠。",
+      options:[
+        {value:"polyblep", label:"PolyBLEP 边沿修正", desc:"简单、听感干净；sine/tri 直接算，saw 与两种 pulse 做修正", rec:true},
+        {value:"naive", label:"Naive 朴素波形", desc:"最省事，高音区混叠明显"},
+        {value:"oversample", label:"全局 2x / 4x 过采样", desc:"通用但 CPU 翻倍"},
+        {value:"minblep", label:"minBLEP / 波表 mipmap", desc:"质量最高，实现最重"}
+      ]},
+    { id:"C2", type:"single",
+      title:"波形固定为 5 档（sine / triangle / 50% pulse / 25% pulse / saw），无 PWM，且波形选择不作为调制目标？",
+      hint:"切换波形时波形本身不连续，正在发声的声部会咔哒一下；加约 5ms 交叉淡化可以几乎听不见。",
+      options:[
+        {value:"fixed-crossfade", label:"确认：5 档固定、无 PWM、不可作调制目标；切换波形做约 5ms 交叉淡化", rec:true},
+        {value:"fixed-immediate", label:"确认固定、无 PWM、不可调制；立即切换", desc:"接受轻微咔哒"},
+        {value:"modulatable", label:"希望波形选择也可作为调制目标", desc:"需要处理离散切换的平滑问题"},
+        {value:"more-waves", label:"想增删波形档位", desc:"请在补充里说明要哪些"}
+      ]},
+    { id:"C3", type:"single",
+      title:"振荡器音高旋钮怎么分配？",
+      hint:"Octave 决定音区，Semi 决定音程，Fine 做微调；对称结构对两个振荡器一视同仁。",
+      options:[
+        {value:"symmetric", label:"OSC1 与 OSC2 对称：各有 Octave + Semi + Fine", rec:true},
+        {value:"osc1-fine", label:"OSC1 只有 Fine；OSC2 有 Octave + Semi + Fine", desc:"经典“主从”结构"},
+        {value:"semi-fine", label:"只有 Semi + Fine，不做八度开关"}
+      ]},
+    { id:"C4", type:"single", critical:true,
+      title:"路由里的音高调制目标怎么设？",
+      hint:"Global Pitch 方便做整体颤音 / 弯音调制；独立 OSC Pitch 才能让两个振荡器做不同步的调制（比如一个静止一个颤音）。",
+      options:[
+        {value:"three", label:"三个目标：Global Pitch + OSC1 Pitch + OSC2 Pitch", rec:true},
+        {value:"two", label:"两个目标：OSC1 Pitch、OSC2 Pitch", desc:"Global Pitch 需要两条路由实现"},
+        {value:"global", label:"只有一个 Global Pitch 目标", desc:"两个振荡器永远一起移调"}
+      ]},
+    { id:"C5", type:"single",
+      title:"Note On 时振荡器相位怎么处理？",
+      hint:"重置相位让每次起音一致、便于测试；自由运行更像模拟合成器，每个声部相位不同。",
+      options:[
+        {value:"reset", label:"每次 Note On 重置到固定相位", desc:"起音一致、方便确定性测试", rec:true},
+        {value:"free", label:"自由运行：每个声部随机 / 连续相位"},
+        {value:"switchable", label:"可切换（Key Sync 开关）"}
+      ]},
+    { id:"C6", type:"single",
+      title:"是否加入模拟式的不精确（每声部随机微走音 / 慢速漂移）？",
+      hint:"数字精确稳定让调试和音准最可靠；轻微随机 detune 能让复音更厚；漂移最“模拟”，但测试要处理确定性。",
+      options:[
+        {value:"none", label:"不要：保持数字精确稳定", rec:true},
+        {value:"static-detune", label:"仅随机静态 detune", desc:"每个声部一个固定的微小音分偏移"},
+        {value:"drift", label:"随机 detune + 慢速漂移", desc:"更像模拟，测试更难做确定性"}
+      ]},
+    { id:"C7", type:"single",
+      title:"噪声发生器：White / Pink 怎么切换？Level 是否可调、是否作为路由目标？",
+      hint:"粉噪声可以用 Paul Kellet 近似；如果 Noise Level 是调制目标，路由里就能做“按力度加噪声”之类的效果。",
+      options:[
+        {value:"discrete-mod", label:"White / Pink 离散开关；Noise Level 独立旋钮且可被路由调制", rec:true},
+        {value:"discrete-nomod", label:"离散开关；Level 可调但不可调制"},
+        {value:"mix-knob", label:"White / Pink 用 Mix 旋钮连续混合；Level 独立且可调制"}
+      ]},
+    { id:"C8", type:"single",
+      title:"噪声按声部独立生成，还是全局一份共享给所有声部？",
+      hint:"每声部独立 PRNG 会让复音噪声更厚、声部间不相关；共享单噪声源更省一点，也更接近某些模拟机的“单噪声源”。",
+      options:[
+        {value:"per-voice", label:"每个声部独立生成", rec:true},
+        {value:"shared", label:"全局一份噪声，所有声部共用"},
+        {value:"whatever", label:"无所谓，你定"}
+      ]}
+  ]
+},
+{
+  id:"D", title:"滤波器",
+  blurb:"HPF + LPF 的拓扑与 Drive 的脾气，是 SubNext 区别于普通减法合成器的关键之一。",
+  questions:[
+    { id:"D1", type:"single", critical:true,
+      title:"HPF / LPF 的类型与斜率选哪种？",
+      hint:"TPT / ZDF 状态变量滤波器（SVF）对快速调制稳定、能同时给出 LP/HP 输出，适合自写且好测试；ladder 24 dB 更“经典”，但设计更讲究。",
+      options:[
+        {value:"svf12", label:"两个都是 12 dB/oct ZDF-SVF，各自可共振", desc:"实现统一、稳定、易调制", rec:true},
+        {value:"ladder-lp", label:"LPF 用 24 dB/oct ladder，HPF 用 12 dB/oct SVF"},
+        {value:"ladder-both", label:"两个都用 24 dB/oct ladder"},
+        {value:"switchable", label:"可切换 12 / 24 dB/oct", desc:"更灵活也更复杂"}
+      ]},
+    { id:"D2", type:"single",
+      title:"共振要不要允许自激振荡？要不要做共振音量补偿？",
+      hint:"经典 ladder 共振上去会掉低频，需要频率补偿；SVF 的共振峰更直白，可以做温和的输出补偿。",
+      options:[
+        {value:"selfosc-comp", label:"允许到自激（Res 100% 起振），并做适度增益补偿", rec:true},
+        {value:"selfosc-nocomp", label:"允许自激，但不做音量补偿"},
+        {value:"no-selfosc", label:"不允许自激，最大值停在临界前"}
+      ]},
+    { id:"D3", type:"single",
+      title:"Drive 放在哪、有几级？",
+      hint:"图里只有 LPF 带 Drive，HPF 没有。放在滤波前会让进入滤波器的信号先变“脏”，触发不同的共振行为。",
+      options:[
+        {value:"pre-tanh-comp", label:"仅 LPF 有 Drive：预滤波驱动（tanh），带自动增益补偿", rec:true},
+        {value:"post", label:"仅 LPF 有 Drive：滤波后饱和"},
+        {value:"hpf-too", label:"HPF 也加 Drive"},
+        {value:"input-drive", label:"合并成一级输入 Drive（Mix 后、HPF 前）"}
+      ]},
+    { id:"D4", type:"single",
+      title:"Drive 的非线性特性与过采样：",
+      hint:"非线性会产生高频谐波，过采样能显著压低混叠；代价是每个声部多跑一份升/降采样。",
+      options:[
+        {value:"tanh-2x", label:"tanh 软饱和 + 2x 过采样", desc:"质量与成本平衡", rec:true},
+        {value:"tanh-only", label:"tanh 软饱和，不做过采样", desc:"最简单，Drive 高时可能混叠"},
+        {value:"asymmetric-2x", label:"非对称 / 更多谐波的饱和模型 + 过采样"},
+        {value:"clean-gain", label:"不做非线性，Drive 只是 clean gain"}
+      ]},
+    { id:"D5", type:"single",
+      title:"Cutoff 要不要随音高做键盘跟踪？用哪种方式？",
+      hint:"若走路由，Keytrack 就是一个普通调制源（见 F5），默认不预接；若做独立旋钮，每个滤波器直接多一个参数。",
+      options:[
+        {value:"router", label:"通过路由器：Keytrack 作为调制源，默认不预接", desc:"一个机制解决所有调制，最符合路由器思路", rec:true},
+        {value:"per-filter-knob", label:"每个滤波器各有一个 Keytrack 旋钮（0–100%）", desc:"更直观，但多两个参数"},
+        {value:"both", label:"两者都要"},
+        {value:"none", label:"不需要键盘跟踪"}
+      ]}
+  ]
+},
+{
+  id:"E", title:"包络、Amp 与声部管理",
+  blurb:"Amp 包络固定用于 VCA，EG2 自由路由；这里还要把力度、重触发、窃音这些“手感”问题说死。",
+  questions:[
+    { id:"E1", type:"single", critical:true,
+      title:"Amp 包络（固定 ADSR）的曲线风格与参数范围：",
+      hint:"指数型（模拟 RC 充放电）听感自然、短衰减更“紧”；线性更像早期数字合成器。S 是保持电平 0–100%。",
+      options:[
+        {value:"exp", label:"指数型 ADSR，时间约 1ms–10s，S 0–100%", rec:true},
+        {value:"linear", label:"线性 ADSR"},
+        {value:"curve-knob", label:"提供 Curve 旋钮，指数 / 线性连续可调"}
+      ]},
+    { id:"E2", type:"single", critical:true,
+      title:"Velocity（力度）怎么影响音量？",
+      hint:"如果纯靠路由的“加到目标上”语义，很难自然表达“低力度更轻、高力度满音量”，因为目标旋钮本身就是基准值。内置灵敏度是最干净的；Velocity 仍可作为路由源去调 Cutoff 等。",
+      options:[
+        {value:"builtin-knob", label:"内置 Velocity Sensitivity 旋钮（硬连 VCA，0–100%）；Velocity 仍可作路由源调其他目标", rec:true},
+        {value:"router-only", label:"全走路由器：默认预置 Velocity → Amp Level 路由", desc:"需要约定好基准 / 偏移语义"},
+        {value:"both", label:"两者都有"},
+        {value:"none", label:"不要力度响应，Velocity 只用于路由"}
+      ]},
+    { id:"E3", type:"single",
+      title:"Amp 包络的重新触发策略：",
+      hint:"多声部合成器里，同音重复通常由新声部承担，天然从 0 起音；被抢占的旧声部做极短淡出即可避免咔哒。",
+      options:[
+        {value:"reset-fade", label:"每次 Note On 从 0 重新起音；被抢占的旧声部做几毫秒淡出", rec:true},
+        {value:"continue", label:"从当前包络电平继续", desc:"连奏 / 同音快速重复不跳变"},
+        {value:"switchable", label:"可切换 Reset / Legato"}
+      ]},
+    { id:"E4", type:"single",
+      title:"第二包络 EG2 的规格：",
+      hint:"它是路由系统里的自由调制源，最常见用途是给 Cutoff；保持和 Amp 包络同构能复用实现。",
+      options:[
+        {value:"adsr", label:"与 Amp EG 相同的 ADSR：0–1 单极输出、每声部独立、Note On 重触发", rec:true},
+        {value:"dahdsr", label:"DAHDSR（多 Delay 与 Hold 段）"},
+        {value:"bipolar", label:"标准 ADSR，但带双极 / 反相输出选项"}
+      ]},
+    { id:"E5", type:"single",
+      title:"包络参数（A / D / S / R）是否明确不作为调制目标（v1 不支持“包络调包络”）？",
+      hint:"包络时间被调制会破坏包络状态机的确定性，也增加测试面；建议 v1 固定。",
+      options:[
+        {value:"no-mod", label:"确认：v1 不开放包络参数为调制目标", rec:true},
+        {value:"eg2-time-mod", label:"希望 EG2 的时间参数可被路由调制"}
+      ]},
+    { id:"E6", type:"single",
+      title:"复音数用尽时如何窃音（Voice Stealing）？",
+      hint:"先抢已经松键、正在 Release 的声部最不突兀；都不在释放时才抢最老的，并做几毫秒淡出防咔哒。",
+      options:[
+        {value:"release-oldest", label:"优先抢占 Release 中的声部，其次最老的声部；抢占时 2–5ms 淡出", rec:true},
+        {value:"oldest", label:"总是抢占最早发声的声部"},
+        {value:"quietest", label:"抢占当前电平最低的声部"},
+        {value:"ignore", label:"不抢占，直接忽略新音符"}
+      ]}
+  ]
+},
+{
+  id:"F", title:"LFO 与 MIDI 调制源",
+  blurb:"自由调制源有哪些、长什么样、归谁所有，决定了路由系统能做出什么动作。",
+  questions:[
+    { id:"F1", type:"single", critical:true,
+      title:"LFO 波形提供哪些？",
+      hint:"标准五档覆盖绝大多数颤音 / 扫频 / 律动需求；S&H 提供随机阶跃，做“随机调制”的经典来源。",
+      options:[
+        {value:"five", label:"Sine / Triangle / Saw Up / Square / Sample & Hold", desc:"标准五档", rec:true},
+        {value:"three", label:"Sine / Triangle / Square", desc:"最简"},
+        {value:"extended", label:"五档 + Saw Down / Smooth Random / Noise", desc:"更全，参数选择器更长"}
+      ]},
+    { id:"F2", type:"single",
+      title:"LFO 频率：要不要跟宿主 Tempo 同步？",
+      hint:"Tempo Sync 需要从宿主读取 BPM 并做拍分映射；自由 Hz 是 0.01–50 Hz 左右的连续值。",
+      options:[
+        {value:"both", label:"自由 Hz + Tempo Sync 开关（拍分预设），两者切换", rec:true},
+        {value:"free", label:"只要自由 Hz"},
+        {value:"sync", label:"只要 Tempo Sync"}
+      ]},
+    { id:"F3", type:"single", critical:true,
+      title:"LFO 是每声部独立还是全局共享？相位怎么重置？",
+      hint:"每声部独立最符合“路由是声部内调制”的模型：每个音有自己的颤音相位；Key Sync 关掉就保留声部自己的相位。",
+      options:[
+        {value:"pervoice-keysync", label:"每个声部独立一份 LFO，各有 Key Sync 开关（Note On 重置相位，默认开）", rec:true},
+        {value:"pervoice-free", label:"每个声部独立，但相位自由运行（不重置）"},
+        {value:"global", label:"全局唯一 LFO，所有声部同相位"},
+        {value:"per-lfo-selectable", label:"每个 LFO 可独立选择 Per-Voice / Global"}
+      ]},
+    { id:"F4", type:"single",
+      title:"LFO 是否需要 Delay / Fade-in（按音后延迟进入并渐入，做延迟颤音）？",
+      hint:"Delay / Fade-in 是风味功能，不影响路由模型；后加也容易。",
+      options:[
+        {value:"none", label:"v1 不需要：只有 Rate / Shape / Key Sync", rec:true},
+        {value:"delay-fade", label:"需要 Delay + Fade-in 两个参数"},
+        {value:"fade-only", label:"只需要 Fade-in"}
+      ]},
+    { id:"F5", type:"multi", critical:true,
+      title:"哪些外部 MIDI / 演奏信号作为调制源进入路由器？（可多选）",
+      hint:"Sustain 踏板通常属于“音符开关逻辑”（延音），不一定进路由；Expression 是连续踏板。若 D5 选了路由方式，请勾上 Keytrack。",
+      options:[
+        {value:"velocity", label:"Velocity 力度", desc:"0..1 单极，每声部来自 Note On", rec:true},
+        {value:"modwheel", label:"Modwheel（CC1）", desc:"0..1 单极", rec:true},
+        {value:"expression", label:"Expression 踏板（CC11）", desc:"0..1 单极", rec:true},
+        {value:"channel-at", label:"Channel Aftertouch（通道触后）", desc:"0..1 单极", rec:true},
+        {value:"keytrack", label:"Keytrack（音高）", desc:"以中央 C（MIDI 60）为 0 的双极源，-1..+1", rec:true},
+        {value:"sustain", label:"Sustain 踏板（CC64）", desc:"作为 0/1 开关源"},
+        {value:"breath", label:"Breath（CC2）", desc:"0..1 单极"},
+        {value:"random", label:"每音随机值（Random per note）", desc:"每次 Note On 产生一个 0..1 随机数"},
+        {value:"cc-learn", label:"任意 CC（带 MIDI Learn）", desc:"把任意控制器映射成调制源"}
+      ]},
+    { id:"F6", type:"single", critical:true,
+      title:"Pitch Bend（弯音轮）怎么处理？",
+      hint:"几乎所有人都期待弯音轮直接弯音高；把它硬连线可以省掉每个预设都要手动接一条路由的麻烦。",
+      options:[
+        {value:"hardwired", label:"硬连线到 Global Pitch，范围参数可调（默认 ±2 半音，可设 0–12）", rec:true},
+        {value:"router-only", label:"不走硬连线，只作为路由源"},
+        {value:"both", label:"硬连线 + 同时可作为路由源"}
+      ]},
+    { id:"F7", type:"single",
+      title:"Sustain 踏板（CC64）要不要支持标准延音逻辑（踩下时 Note Off 延迟到松开再触发释放）？",
+      hint:"这是 MIDI 音符逻辑而不是调制：踩住踏板时松键，声部继续保持在当前包络状态；松开踏板才进入 Release。",
+      options:[
+        {value:"standard", label:"需要标准延音逻辑", rec:true},
+        {value:"none", label:"不需要延音踏板"}
+      ]},
+    { id:"F8", type:"single",
+      title:"MIDI Learn / 任意 CC 映射需要放进 v1 吗？",
+      hint:"MIDI Learn 需要一个映射表 UI、冲突处理、持久化策略，会吃掉不少时间。",
+      options:[
+        {value:"none", label:"不需要，v1 先把固定源做好", rec:true},
+        {value:"learn-global", label:"需要：参数右键 MIDI Learn，映射保存在全局设置"},
+        {value:"learn-preset", label:"需要，且映射随预设保存"}
+      ]},
+    { id:"F9", type:"single",
+      title:"是否需要 MPE / Poly Aftertouch（复音触后）？",
+      hint:"MPE 要求每音独立的弯音 / 表情通道，会改动 MIDI 解析与声部分配；Channel Aftertouch 便宜得多。",
+      options:[
+        {value:"none", label:"不需要，v1 有 Channel Aftertouch 足够", rec:true},
+        {value:"poly-at", label:"需要 Poly Aftertouch"},
+        {value:"mpe", label:"需要完整 MPE（每音 pitch / CC / AT）"}
+      ]}
+  ]
+},
+{
+  id:"G", title:"调制路由（Router）",
+  blurb:"整个 SubNext 最灵活也最容易失控的部分。把这 7 个问题答完，路由器基本就定型了。",
+  questions:[
+    { id:"G1", type:"single", critical:true,
+      title:"路由器怎么组织？",
+      hint:"槽位表最好做 UI、好序列化、好做宿主自动化；稠密矩阵的参数数量会爆炸（例如 10 个源 × 15 个目标 = 150 个参数）。",
+      options:[
+        {value:"slots", label:"固定槽位列表：每槽 Source →（可选 Via）→ Target → Amount，可多条指向同一目标", rec:true},
+        {value:"dense", label:"稠密矩阵：每个 Source × 每个 Target 都有深度值", desc:"无槽位上限，但参数极多"},
+        {value:"by-target", label:"按目标组织：每个目标下列出能接的源和深度"}
+      ]},
+    { id:"G2", type:"single",
+      title:"路由槽位数量定多少？",
+      hint:"典型音色用 3–6 条已经很多；做成编译期常量，以后想加只是改一个数字和界面行数。",
+      options:[
+        {value:"8", label:"8 个", desc:"UI 清爽，够用", rec:true},
+        {value:"12", label:"12 个"},
+        {value:"16", label:"16 个"},
+        {value:"dynamic", label:"动态数量（UI 可增删，最多 32）"}
+      ]},
+    { id:"G3", type:"single", critical:true,
+      title:"路由 Amount 的显示与单位用哪种？",
+      hint:"内部都会归一化；这里定的是参数暴露给用户和宿主自动化时的样子。自然单位更好调（「加 12 个半音」比「+50%」直观）。",
+      options:[
+        {value:"natural", label:"按目标自然单位：Pitch 用半音、Cutoff 用八度、Level / Res / Drive 用百分比", rec:true},
+        {value:"normalized", label:"统一用 -100%..+100%，每个目标内部再映射到固定满量程", desc:"实现简单、UI 统一"}
+      ]},
+    { id:"G4", type:"multi", critical:true,
+      title:"v1 暴露哪些调制目标？（勾选需要的）",
+      hint:"FX 是全局总线效果，如果让它成为声部路由目标，语义会变复杂（多声部该听谁的 LFO？），所以默认不开放。",
+      options:[
+        {value:"osc-pitch", label:"OSC1 Pitch / OSC2 Pitch / Global Pitch", desc:"半音为单位", rec:true},
+        {value:"levels", label:"OSC1 Level / OSC2 Level / Noise Level", desc:"百分比为单位", rec:true},
+        {value:"hpf", label:"HPF Cutoff / HPF Resonance", desc:"Cutoff 用八度，Res 用百分比", rec:true},
+        {value:"lpf", label:"LPF Cutoff / LPF Resonance", desc:"Cutoff 用八度，Res 用百分比", rec:true},
+        {value:"drive", label:"LPF Drive", desc:"百分比为单位", rec:true},
+        {value:"amp", label:"Amp Level（VCA 总增益，乘在 EG 之后）", desc:"供 LFO 做颤音 / 呼吸感", rec:true},
+        {value:"lfo-rate", label:"LFO1 Rate / LFO2 Rate", desc:"LFO 调 LFO，会引入求值顺序问题"},
+        {value:"fx1", label:"FX1 参数（Rate / Depth / Mix 等）", desc:"全局效果，声部路由无法直接驱动"},
+        {value:"fx2", label:"FX2 参数（Time / Feedback / Mix / Tone）", desc:"同上"},
+        {value:"waveform", label:"波形选择（离散）", desc:"会产生咔哒与平滑问题"},
+        {value:"env-time", label:"包络时间参数（A / D / S / R）", desc:"会破坏包络状态机的确定性"}
+      ]},
+    { id:"G5", type:"single", critical:true,
+      title:"调制值的计算速率：",
+      hint:"16 声部 × 逐采样算 2 个 LFO、2 个 EG 和几条路由，对现代 CPU 非常轻；逐采样代码直观，没有块边界的插值麻烦。",
+      options:[
+        {value:"per-sample", label:"逐采样计算 LFO / EG 与所有路由，直接驱动每个采样", rec:true},
+        {value:"control-interp", label:"控制率（每 16 或 32 采样）计算，块内线性插值", desc:"CPU 略省，复杂一点"},
+        {value:"block", label:"按块跳变", desc:"最省，易出拉链噪声"}
+      ]},
+    { id:"G6", type:"single", critical:true,
+      title:"是否支持“乘法 / Via”路由？（例如 Modwheel 控制颤音深度：LFO1 × Modwheel → Pitch）",
+      hint:"纯加法路由里，Modwheel 只能直接给目标加一个静态偏移，无法“放大或缩小”另一个调制源。支持 Via 后，每槽变成 Source × Via × Amount（Via 可选，默认 None）。",
+      options:[
+        {value:"via", label:"支持：每槽多一个可选 Via 源，最终调制 = Source × Via × Amount", desc:"最通用：Modwheel 控制颤音深度、Velocity 控制 LFO 深度都靠它", rec:true},
+        {value:"lfo-amount-target", label:"不支持 Via：把 LFO1 / LFO2 Amount 做成调制目标，用 Modwheel → LFO Amount 实现", desc:"也能做，但要把它加进 G4 目标，并处理 LFO 调制 LFO 的求值顺序"},
+        {value:"no-need", label:"不支持：Modwheel 直接调目标就够，不需要乘法"}
+      ]},
+    { id:"G7", type:"single",
+      title:"路由器的初始状态（Init 音色）怎么安排？",
+      hint:"干净的空路由最好预测、最好测试；一条经典演示路由可以让新用户立刻看懂 Via 机制。",
+      options:[
+        {value:"empty", label:"所有路由槽为空，干净起点", desc:"Velocity 仍由内置灵敏度控制", rec:true},
+        {value:"vibrato-demo", label:"预置一条 Modwheel 控制 LFO1 颤音的演示路由", desc:"展示 Via 机制"},
+        {value:"cutoff-demo", label:"预置 LFO1 → LPF Cutoff 之类的经典演示路由"}
+      ]}
+  ]
+},
+{
+  id:"H", title:"FX1：Chorus / Ensemble / Phaser",
+  blurb:"FX1 是四选一的多模式效果，每种模式有各自参数与性格。",
+  questions:[
+    { id:"H1", type:"single", critical:true,
+      title:"FX1 的模式实现：",
+      hint:"每种模式有独立参数集；「切换保留各自参数」意味着所有模式的参数都常驻状态和序列化里，界面只显示当前模式的控件。",
+      options:[
+        {value:"modes-remember", label:"四选一：Chorus / Ensemble / Phaser / Off；每种模式各自保留参数，切换不丢值", rec:true},
+        {value:"modes-reset", label:"四选一，但切换模式时参数重置为该模式默认值"},
+        {value:"chain", label:"不是四选一，而是可串联多个效果槽"}
+      ]},
+    { id:"H2", type:"single",
+      title:"Chorus 模式规格：",
+      hint:"经典 BBD 合唱是两条（或三条）被低频 LFO 调制的短延迟线，左右反相调制产生宽度；参数越少越好调。",
+      options:[
+        {value:"bbd-2", label:"经典两路立体声 BBD 风格 Chorus：Rate / Depth / Mix", rec:true},
+        {value:"bbd-2-extra", label:"两路 BBD + Delay / Stereo Spread 参数"},
+        {value:"modern-4", label:"更现代的多声部 Chorus（4+ 声部，更多参数）"}
+      ]},
+    { id:"H3", type:"single",
+      title:"Ensemble 模式规格：",
+      hint:"Juno 式 Ensemble 是三路 BBD 并带不同调制相位，听感比两路 Chorus 更宽、更“流动”。",
+      options:[
+        {value:"bbd-3", label:"经典三路 BBD 合奏（Juno 风格）：Rate / Depth / Mix", rec:true},
+        {value:"chorus-preset", label:"与 Chorus 同一引擎，Ensemble 只是更多路数 / 更宽的预设"},
+        {value:"bbd-4", label:"四路或更多声部"}
+      ]},
+    { id:"H4", type:"single",
+      title:"Phaser 模式规格：",
+      hint:"全通移相器级数越多，陷波（notch）越多；Feedback 越高扫频峰越明显。",
+      options:[
+        {value:"stage6", label:"固定 6 级全通移相：Rate / Depth / Center / Feedback / Mix", rec:true},
+        {value:"selectable", label:"可切换 4 / 6 / 8 / 12 级"},
+        {value:"stage4", label:"更简单的 4 级 Phaser：Rate / Depth / Mix"}
+      ]}
+  ]
+},
+{
+  id:"I", title:"FX2 延迟与输出级",
+  blurb:"延迟的拓扑、同步方式与参数集；以及一个容易被忽略但很关键的架构问题——FX 要不要接受路由调制。",
+  questions:[
+    { id:"I1", type:"single", critical:true,
+      title:"Delay 的拓扑：",
+      hint:"双延迟线 + 可切换 Ping-Pong 最通用；单声道延迟最简单但浪费了立体声总线。",
+      options:[
+        {value:"stereo-pingpong", label:"立体声双延迟线（左 / 右时间可联动或独立）+ Ping-Pong 模式开关", rec:true},
+        {value:"mono", label:"单声道延迟（左右相同）"},
+        {value:"pingpong-only", label:"只能 Ping-Pong（左右交替）"}
+      ]},
+    { id:"I2", type:"single",
+      title:"Delay 时间控制：",
+      hint:"Tempo Sync 按拍分（1/4、1/8、1/8.、1/8T…）读取宿主 BPM；自由 ms 适合做短 slapback 或非节奏延迟。",
+      options:[
+        {value:"both", label:"毫秒（ms）自由设置 + Tempo Sync（拍分）开关", rec:true},
+        {value:"ms", label:"只支持 ms 自由设置"},
+        {value:"sync", label:"只支持 Tempo Sync"}
+      ]},
+    { id:"I3", type:"multi", critical:true,
+      title:"Delay 需要哪些参数？（可多选）",
+      hint:"Tone 放在反馈回路里，重复次数越多高频越暗，是数字延迟听起来不刺耳的关键。",
+      options:[
+        {value:"time", label:"Time（L / R，联动或独立）", rec:true},
+        {value:"feedback", label:"Feedback", rec:true},
+        {value:"mix", label:"Mix（Dry / Wet）", rec:true},
+        {value:"tone", label:"Tone（反馈回路低通）", rec:true},
+        {value:"pingpong", label:"Ping-Pong 开关", rec:true},
+        {value:"hpf-fb", label:"反馈回路高通 / 低切"},
+        {value:"lfo-mod", label:"LFO 微调 Delay Time（合唱式调制）"},
+        {value:"diffusion", label:"输入扩散 / 混响感"}
+      ]},
+    { id:"I4", type:"single",
+      title:"Delay Feedback 的最大值与稳定性：",
+      hint:"反馈接近 1 时延迟会无限堆积；封顶在 95% 左右既够长又不会失控，是大多数延迟的做法。",
+      options:[
+        {value:"capped", label:"上限封顶 < 100%（如 95%），不会失控自激", rec:true},
+        {value:"runaway", label:"允许到 100% 以上轻微自激，靠内部软限幅保护"}
+      ]},
+    { id:"I5", type:"single", critical:true,
+      title:"FX1 / FX2 的参数要不要成为调制路由的目标（例如 LFO 扫 Phaser、LFO 调 Delay Time）？",
+      hint:"FX 在全局总线上，而 LFO / EG 是每个声部各自算的；多声部时「FX 该跟哪个声部的 LFO」没有天然答案。要做就得引入全局调制源，或“最后触发声部优先”之类的规则，复杂度明显上升。",
+      options:[
+        {value:"no", label:"不需要：v1 的 FX 参数只用手调和宿主自动化，路由调制仅作用于声部内参数", rec:true},
+        {value:"global-lfo", label:"需要：把 LFO1 / LFO2 做成全局实例，专供 FX 与全局参数调制"},
+        {value:"rule-based", label:"需要：用某种规则（最后触发声部 / 取平均）驱动 FX"}
+      ]}
+  ]
+},
+{
+  id:"J", title:"预设、UI、工程与交付",
+  blurb:"最后是落地方式：界面怎么画、预设怎么存、参数怎么暴露、测试做到什么程度，以及这次架构文档的交付形态。",
+  questions:[
+    { id:"J1", type:"single", critical:true,
+      title:"GUI 技术路线：",
+      hint:"原生 JUCE 组件 + 自绘 LookAndFeel 没有 JS 桥接、调试链路短、部署简单；WebView 界面更自由，但要维护 C++ ↔ JS 两套状态同步。",
+      options:[
+        {value:"native", label:"纯 JUCE 原生组件 + 自绘 LookAndFeel", desc:"无 JS 桥、性能稳、部署简单", rec:true},
+        {value:"webview", label:"JUCE WebBrowserComponent：HTML / CSS / JS 画界面，C++ 桥接参数"},
+        {value:"hybrid", label:"混合：主体原生 + 局部 WebView（如调制矩阵或波形显示）"}
+      ]},
+    { id:"J2", type:"single",
+      title:"预设系统 v1 做到什么程度？",
+      hint:"JUCE 的 APVTS 自带宿主状态保存/加载；「文件导入导出 + 上一/下一」只多一层封装，成本很低；完整浏览器则要 UI 与文件管理。",
+      options:[
+        {value:"basic", label:"宿主状态保存/加载 + 简单文件保存/加载（导入导出预设文件）+ 上一个/下一个预设", desc:"不含工厂库", rec:true},
+        {value:"host-only", label:"只要宿主状态保存/加载（APVTS）"},
+        {value:"browser", label:"完整预设浏览器 + 工厂预设文件夹 + 分类 / 搜索"}
+      ]},
+    { id:"J3", type:"single",
+      title:"宿主参数自动化范围：",
+      hint:"把路由槽也暴露成参数，宿主里就能自动化“调制量”；参数数量会变多（约 150–200 个），但 JUCE 处理起来没问题。",
+      options:[
+        {value:"all", label:"所有参数都暴露为宿主自动化参数", desc:"面板控件、FX、每个路由槽的 Source / Via / Target / Amount", rec:true},
+        {value:"main-only", label:"只暴露面板主参数，路由等高级参数不进宿主自动化"}
+      ]},
+    { id:"J4", type:"single",
+      title:"状态 / 预设序列化格式：",
+      hint:"JSON 可读、便于 diff 与版本迁移；JUCE 原生方式是 APVTS 的 ValueTree XML。两者都能带 version。",
+      options:[
+        {value:"json", label:"JSON：可读、带 version 字段、字段增删向后兼容", rec:true},
+        {value:"xml", label:"JUCE APVTS 默认 XML（ValueTree）"},
+        {value:"binary", label:"二进制"}
+      ]},
+    { id:"J5", type:"single",
+      title:"v1 的界面复杂度与优先级：",
+      hint:"调制矩阵本身就是一个需要认真设计的界面；示波器 / 频谱 / 动画都会显著增加前端工作量。",
+      options:[
+        {value:"modern-clean", label:"现代、干净、可缩放；控件统一自绘，但 v1 不追求眼花缭乱的可视化", rec:true},
+        {value:"functional", label:"功能优先：原生控件拼装能用就行，UI 以后重做"},
+        {value:"flashy", label:"炫技级可视化：示波器、频谱、LFO / 包络动态曲线、路由动画都要"}
+      ]},
+    { id:"J6", type:"single",
+      title:"构建与测试：",
+      hint:"DSP 是纯函数式/状态机，最容易做确定性测试；一个无 GUI 的离线渲染测试也能让我在没有 DAW 的情况下验证声音输出。",
+      options:[
+        {value:"cmake-tests-render", label:"CMake 构建 + 确定性 DSP 单元测试（振荡器/滤波器/包络/路由/参数）+ 无 GUI 离线渲染测试", rec:true},
+        {value:"build-manual", label:"只保证能构建和手动试听，不写自动测试"},
+        {value:"ci-full", label:"完整测试体系 + CI（GitHub Actions 等）"}
+      ]},
+    { id:"J7", type:"single",
+      title:"这次“写架构”你希望交付成什么形态？",
+      hint:"架构文档会覆盖：模块划分、类与数据流、线程与实时安全、参数/调制模型、DSP 选型、目录与文件骨架、里程碑顺序。",
+      options:[
+        {value:"doc-diagram-skeleton", label:"Markdown 架构文档（写入 docs/）+ 更新当前 Excalidraw 图 + 文档内附建议目录 / 文件骨架", rec:true},
+        {value:"doc-only", label:"只要 Markdown 文档"},
+        {value:"diagram-only", label:"只要更新 Excalidraw 图"},
+        {value:"build", label:"上述之外，再实际初始化 CMake / JUCE 工程骨架", desc:"创建目录与空壳文件，先不实现 DSP"}
+      ]}
+  ]
+}
+];
+
+/* =====================================================================
+   DERIVED
+   ===================================================================== */
+const STORAGE_KEY = "subnext-grilling-v1";
+const QUESTIONS = [];
+const QMAP = {};
+DATA.forEach(sec => sec.questions.forEach(q => {
+  q.secId = sec.id;
+  QUESTIONS.push(q);
+  QMAP[q.id] = q;
+}));
+const TOTAL = QUESTIONS.length;
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let state = {};
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) state = parsed;
+  }
+} catch (e) { state = {}; }
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function ensure(qid) {
+  if (!state[qid] || typeof state[qid] !== "object") state[qid] = { value: "", note: "" };
+  if (state[qid].value === undefined) state[qid].value = "";
+  if (state[qid].note === undefined) state[qid].note = "";
+  return state[qid];
+}
+function getVal(q) {
+  const e = state[q.id];
+  if (!e) return q.type === "multi" ? [] : "";
+  return e.value;
+}
+function getNote(q) {
+  const e = state[q.id];
+  return e && typeof e.note === "string" ? e.note : "";
+}
+function isEmpty(q) {
+  const v = getVal(q);
+  if (q.type === "multi") return !Array.isArray(v) || v.length === 0;
+  return typeof v !== "string" || v.trim() === "";
+}
+function findOpt(q, value) {
+  return (q.options || []).find(o => o.value === value) || null;
+}
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const NAV_SHORT = {
+  A: "项目定位与边界", B: "声部与总体信号流", C: "振荡器与噪声", D: "滤波器",
+  E: "包络、Amp 与声部", F: "LFO 与 MIDI 源", G: "调制路由 (Router)",
+  H: "FX1 效果器", I: "FX2 延迟与输出", J: "预设、UI 与工程"
+};
+function renderNav() {
+  const nav = document.getElementById("topbar-nav");
+  nav.innerHTML = DATA.map(s =>
+    '<a href="#sec-' + esc(s.id) + '" class="sp-topbar-nav-item" data-nav="' + esc(s.id) + '">' +
+      '<span><span class="nav-idx">' + esc(s.id) + '</span>' + esc(NAV_SHORT[s.id] || s.title) + '</span>' +
+      '<span class="nav-count" data-nav-count="' + esc(s.id) + '">0/' + s.questions.length + '</span>' +
+    '</a>'
+  ).join("");
+  nav.addEventListener("click", e => {
+    const a = e.target.closest("a[data-nav]");
+    if (!a) return;
+    e.preventDefault();
+    const sec = document.getElementById("sec-" + a.dataset.nav);
+    if (!sec) return;
+    sec.classList.remove("collapsed");
+    const head = sec.querySelector(".sec-head");
+    if (head) head.setAttribute("aria-expanded", "true");
+    syncToggleAllLabel();
+    sec.scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}
+
+function renderQuestion(q) {
+  const v = getVal(q);
+  const note = getNote(q);
+  let body = "";
+
+  if (q.type === "single" || q.type === "multi") {
+    const isMulti = q.type === "multi";
+    body += '<div class="opts">';
+    q.options.forEach(o => {
+      const checked = isMulti
+        ? (Array.isArray(v) && v.indexOf(o.value) !== -1)
+        : (v === o.value);
+      body += '<label class="opt">' +
+        '<input type="' + (isMulti ? "checkbox" : "radio") + '"' +
+        (isMulti ? "" : ' name="' + esc(q.id) + '"') +
+        ' value="' + esc(o.value) + '"' + (checked ? " checked" : "") + '>' +
+        '<span class="mark" aria-hidden="true"></span>' +
+        '<span class="opt-body">' +
+          '<span class="opt-label">' + esc(o.label) + '</span>' +
+          (o.desc ? '<span class="opt-desc">' + esc(o.desc) + '</span>' : "") +
+        '</span>' +
+        (o.rec ? '<span class="opt-rec">推荐</span>' : "") +
+      '</label>';
+    });
+    body += '</div>';
+    const hasNote = note.trim().length > 0;
+    body += '<div class="note-row"><button type="button" class="note-toggle">' +
+      (hasNote ? "收起补充说明" : "＋ 补充说明 / 其他想法") + '</button></div>' +
+      '<div class="note-wrap"' + (hasNote ? "" : " hidden") + '>' +
+        '<textarea data-role="note" placeholder="这里可以写你的顾虑、条件，或选了上面没有的答案…">' + esc(note) + '</textarea>' +
+      '</div>';
+  } else {
+    body += '<textarea class="q-text-area" data-role="text" placeholder="' + esc(q.placeholder || "写下你的想法…") + '">' + esc(typeof v === "string" ? v : "") + '</textarea>';
+    if (note) {
+      body += '<div class="note-wrap" style="margin-top:8px"><textarea data-role="note" placeholder="补充说明…">' + esc(note) + '</textarea></div>';
+    }
+  }
+
+  return '<article class="q" data-qid="' + esc(q.id) + '">' +
+    '<div class="q-aside">' +
+      '<span class="q-id">' + esc(q.id) + '</span>' +
+      (q.critical ? '<span class="q-flag"><i class="dot" aria-hidden="true"></i>关键</span>' : "") +
+    '</div>' +
+    '<div class="q-main">' +
+      '<h3 class="q-title">' + esc(q.title) + '</h3>' +
+      (q.hint ? '<p class="q-hint">' + esc(q.hint) + '</p>' : "") +
+      body +
+    '</div>' +
+  '</article>';
+}
+
+function renderMain() {
+  const main = document.getElementById("main");
+  let html = "";
+  DATA.forEach(sec => {
+    html += '<section class="sp-frame sec" id="sec-' + esc(sec.id) + '" data-sec="' + esc(sec.id) + '" data-chapter="' + esc(sec.id + ". " + sec.title) + '" data-frame-title="' + esc(sec.title) + '">' +
+      '<div class="sp-section-head sp-section-head--sticky sec-head" role="button" tabindex="0" aria-expanded="true">' +
+        '<div class="sp-section-head-main">' +
+          '<span class="sp-section-idx">' + esc(sec.id) + '</span>' +
+          '<h2 class="sp-section-title">' + esc(sec.title) + '</h2>' +
+        '</div>' +
+        '<div class="sp-section-aside">' +
+          '<span class="sec-count" data-count-for="' + esc(sec.id) + '"></span>' +
+          '<span class="sec-chev" aria-hidden="true">▾</span>' +
+        '</div>' +
+      '</div>' +
+      '<p class="sec-blurb">' + esc(sec.blurb) + '</p>' +
+      '<div class="sec-body">' +
+        sec.questions.map(renderQuestion).join("") +
+      '</div>' +
+    '</section>';
+  });
+  main.innerHTML = html;
+  updateProgress();
+  updateSpy();
+}
+
+/* =====================================================================
+   PROGRESS
+   ===================================================================== */
+function updateProgress() {
+  let answered = 0;
+  DATA.forEach(sec => {
+    let secAnswered = 0;
+    sec.questions.forEach(q => { if (!isEmpty(q)) secAnswered++; });
+    answered += secAnswered;
+    const el = document.querySelector('[data-count-for="' + sec.id + '"]');
+    if (el) el.textContent = "已答 " + secAnswered + " / " + sec.questions.length;
+    const done = secAnswered === sec.questions.length && sec.questions.length > 0;
+    const navCount = document.querySelector('[data-nav-count="' + sec.id + '"]');
+    if (navCount) navCount.textContent = secAnswered + "/" + sec.questions.length;
+    const navItem = document.querySelector('.sp-topbar-nav-item[data-nav="' + sec.id + '"]');
+    if (navItem) navItem.classList.toggle("is-done", done);
+  });
+  document.getElementById("ans-count").textContent = String(answered);
+  document.getElementById("ans-total").textContent = String(TOTAL);
+  document.getElementById("progress-fill").style.width = (TOTAL ? (answered / TOTAL * 100) : 0) + "%";
+}
+
+let spyTick = null;
+function updateSpy() {
+  const secs = Array.from(document.querySelectorAll(".sec"));
+  if (!secs.length) return;
+  const threshold = window.scrollY + 120;
+  let cur = secs[0].dataset.sec;
+  for (const s of secs) {
+    const top = s.getBoundingClientRect().top + window.scrollY;
+    if (top <= threshold) cur = s.dataset.sec;
+  }
+  document.querySelectorAll(".sp-topbar-nav-item").forEach(a => {
+    a.classList.toggle("is-active", a.dataset.nav === cur);
+  });
+}
+window.addEventListener("scroll", () => {
+  if (spyTick) return;
+  spyTick = requestAnimationFrame(() => { spyTick = null; updateSpy(); });
+}, {passive: true});
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+const mainEl = document.getElementById("main");
+
+function handleUpdate(target) {
+  const qEl = target.closest("[data-qid]");
+  if (!qEl) return;
+  const qid = qEl.dataset.qid;
+  const q = QMAP[qid];
+  if (!q) return;
+  const e = ensure(qid);
+
+  if (target.dataset.role === "note") {
+    e.note = target.value;
+  } else if (target.dataset.role === "text") {
+    e.value = target.value;
+  } else if (q.type === "single" && target.type === "radio") {
+    e.value = target.value;
+  } else if (q.type === "multi" && target.type === "checkbox") {
+    e.value = Array.from(qEl.querySelectorAll('input[type="checkbox"]:checked')).map(i => i.value);
+  }
+  persist();
+  updateProgress();
+}
+
+mainEl.addEventListener("change", e => handleUpdate(e.target));
+mainEl.addEventListener("input", e => {
+  const role = e.target.dataset && e.target.dataset.role;
+  if (role === "text" || role === "note") handleUpdate(e.target);
+});
+
+mainEl.addEventListener("click", e => {
+  const toggle = e.target.closest(".note-toggle");
+  if (toggle) {
+    const qEl = toggle.closest("[data-qid]");
+    const wrap = qEl.querySelector(".note-wrap");
+    const hidden = wrap.hasAttribute("hidden");
+    if (hidden) {
+      wrap.removeAttribute("hidden");
+      toggle.textContent = "收起补充说明";
+      const ta = wrap.querySelector("textarea");
+      if (ta) ta.focus();
+    } else {
+      wrap.setAttribute("hidden", "");
+      toggle.textContent = "＋ 补充说明 / 其他想法";
+    }
+    return;
+  }
+  const head = e.target.closest(".sec-head");
+  if (head) {
+    const sec = head.closest(".sec");
+    sec.classList.toggle("collapsed");
+    head.setAttribute("aria-expanded", sec.classList.contains("collapsed") ? "false" : "true");
+    syncToggleAllLabel();
+  }
+});
+mainEl.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("sec-head")) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+/* =====================================================================
+   TOOLBAR
+   ===================================================================== */
+function fillRecommended() {
+  let filled = 0;
+  QUESTIONS.forEach(q => {
+    if (!isEmpty(q)) return;
+    if (q.type === "single") {
+      const rec = (q.options || []).find(o => o.rec);
+      if (rec) { ensure(q.id).value = rec.value; filled++; }
+    } else if (q.type === "multi") {
+      const recs = (q.options || []).filter(o => o.rec).map(o => o.value);
+      if (recs.length) { ensure(q.id).value = recs; filled++; }
+    }
+  });
+  persist();
+  if (filled > 0) {
+    renderMain();
+    toast("已为 " + filled + " 道未答题目填入推荐值，可以再逐题修改");
+  } else {
+    toast("没有可填入的未答题目");
+  }
+}
+
+function syncToggleAllLabel() {
+  const btn = document.getElementById("toggle-all");
+  const allCollapsed = Array.from(document.querySelectorAll(".sec")).every(s => s.classList.contains("collapsed"));
+  btn.textContent = allCollapsed ? "全部展开" : "全部折叠";
+}
+
+document.getElementById("fill-rec").addEventListener("click", fillRecommended);
+document.getElementById("toggle-all").addEventListener("click", () => {
+  const secs = Array.from(document.querySelectorAll(".sec"));
+  const allCollapsed = secs.every(s => s.classList.contains("collapsed"));
+  secs.forEach(s => {
+    s.classList.toggle("collapsed", !allCollapsed);
+    const head = s.querySelector(".sec-head");
+    if (head) head.setAttribute("aria-expanded", allCollapsed ? "true" : "false");
+  });
+  syncToggleAllLabel();
+});
+
+/* =====================================================================
+   EXPORT
+   ===================================================================== */
+function countAnswered() {
+  return QUESTIONS.filter(q => !isEmpty(q)).length;
+}
+
+function fmtOpt(o) {
+  if (!o) return "（未知选项）";
+  return o.label + (o.desc ? " —— " + o.desc : "");
+}
+
+function buildJSON() {
+  const out = {
+    project: "SubNext",
+    questionnaire: "requirements-grill-v1",
+    exportedAt: new Date().toISOString(),
+    answered: countAnswered(),
+    total: TOTAL,
+    sections: DATA.map(sec => ({
+      id: sec.id,
+      title: sec.title,
+      questions: sec.questions.map(q => {
+        const v = getVal(q);
+        const note = getNote(q);
+        let selected = [];
+        if (q.type === "single" && v) selected = [findOpt(q, v)].filter(Boolean).map(o => ({value:o.value, label:o.label, desc:o.desc || ""}));
+        if (q.type === "multi" && Array.isArray(v)) selected = v.map(x => findOpt(q, x)).filter(Boolean).map(o => ({value:o.value, label:o.label, desc:o.desc || ""}));
+        return {
+          id: q.id,
+          critical: !!q.critical,
+          type: q.type,
+          title: q.title,
+          value: q.type === "multi" ? (Array.isArray(v) ? v : []) : (typeof v === "string" ? v : ""),
+          selected,
+          note
+        };
+      })
+    }))
+  };
+  return JSON.stringify(out, null, 2);
+}
+
+function buildMarkdown() {
+  const lines = [];
+  lines.push("# SubNext 需求问卷答案");
+  lines.push("");
+  lines.push("- 导出时间：" + new Date().toLocaleString("zh-CN"));
+  lines.push("- 已回答：" + countAnswered() + " / " + TOTAL);
+  lines.push("");
+
+  DATA.forEach(sec => {
+    lines.push("## " + sec.id + ". " + sec.title);
+    lines.push("");
+    sec.questions.forEach(q => {
+      const v = getVal(q);
+      const note = getNote(q);
+      lines.push("### " + q.id + (q.critical ? " ⭐" : "") + " " + q.title);
+      lines.push("");
+      if (isEmpty(q)) {
+        lines.push("**答案：**（未回答）");
+        lines.push("");
+      } else if (q.type === "multi") {
+        lines.push("**答案：**");
+        (Array.isArray(v) ? v : []).forEach(x => {
+          lines.push("- " + fmtOpt(findOpt(q, x)));
+        });
+        lines.push("");
+      } else if (q.type === "single") {
+        lines.push("**答案：** " + fmtOpt(findOpt(q, v)));
+        lines.push("");
+      } else {
+        lines.push("**答案：**");
+        lines.push("");
+        String(v).trim().split(/\r?\n/).forEach(l => lines.push("> " + l));
+        lines.push("");
+      }
+      if (note && note.trim()) {
+        lines.push("**补充：** " + note.trim().replace(/\r?\n/g, " / "));
+        lines.push("");
+      }
+    });
+  });
+
+  const un = QUESTIONS.filter(q => isEmpty(q));
+  if (un.length) {
+    lines.push("## 仍未回答");
+    lines.push("");
+    un.forEach(q => lines.push("- " + q.id + " " + q.title));
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+let modalFormat = "md";
+const modalEl = document.getElementById("modal");
+const exportText = document.getElementById("export-text");
+
+function refreshExport() {
+  exportText.value = modalFormat === "md" ? buildMarkdown() : buildJSON();
+  exportText.scrollTop = 0;
+  document.querySelectorAll(".modal-tabs .sp-chip").forEach(t => t.classList.toggle("is-active", t.dataset.format === modalFormat));
+  document.getElementById("copy-btn").textContent = modalFormat === "md" ? "复制 Markdown" : "复制 JSON";
+  document.getElementById("download-btn").textContent = modalFormat === "md" ? "下载 .md" : "下载 .json";
+  const un = TOTAL - countAnswered();
+  document.getElementById("modal-desc").textContent = un > 0
+    ? "还有 " + un + " 题未回答（会以「未回答」列出）。复制 Markdown 直接粘贴给助手即可；JSON 方便留档或脚本读取。"
+    : "全部 " + TOTAL + " 题都已回答。复制 Markdown 直接粘贴给助手即可；JSON 方便留档或脚本读取。";
+}
+
+function openModal() {
+  refreshExport();
+  modalEl.removeAttribute("hidden");
+  document.body.style.overflow = "hidden";
+  document.getElementById("modal-close").focus();
+}
+function closeModal() {
+  modalEl.setAttribute("hidden", "");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("open-export").addEventListener("click", openModal);
+document.getElementById("open-export-top").addEventListener("click", openModal);
+document.getElementById("modal-close").addEventListener("click", closeModal);
+modalEl.addEventListener("click", e => { if (e.target === modalEl) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !modalEl.hasAttribute("hidden")) closeModal(); });
+
+document.querySelectorAll(".modal-tabs .sp-chip").forEach(tab => {
+  tab.addEventListener("click", () => {
+    modalFormat = tab.dataset.format;
+    refreshExport();
+  });
+});
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    exportText.focus();
+    exportText.select();
+    exportText.setSelectionRange(0, exportText.value.length);
+    return document.execCommand("copy");
+  } catch (e) { return false; }
+}
+
+document.getElementById("copy-btn").addEventListener("click", async () => {
+  const text = exportText.value;
+  const ok = await copyText(text);
+  toast(ok ? "已复制到剪贴板，直接粘贴给助手即可" : "复制失败：请手动全选文本框内容复制");
+});
+
+document.getElementById("download-btn").addEventListener("click", () => {
+  const isMd = modalFormat === "md";
+  const text = exportText.value;
+  const blob = new Blob([text], {type: isMd ? "text/markdown;charset=utf-8" : "application/json;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = isMd ? "subnext-answers.md" : "subnext-answers.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast("已开始下载 " + a.download + "，建议放进 E:\\MinSynth\\docs\\");
+});
+
+document.getElementById("clear-btn").addEventListener("click", () => {
+  if (!window.confirm("确定清空全部答案和补充说明吗？此操作不可撤销。")) return;
+  state = {};
+  persist();
+  renderMain();
+  refreshExport();
+  toast("已清空全部答案");
+});
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+renderNav();
+renderMain();
+syncToggleAllLabel();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 600" width="1660" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">SubNext signal flow</title>
+  <desc id="desc">Per-voice mono signal chain from oscillators, noise, mixer, HPF, LPF, VCA to the global stereo bus with FX1, FX2, master volume and soft limiter.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f0e12"/>
+    </marker>
+    <style>
+      .sans { font-family: 'Noto Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+      .mono { font-family: 'Noto Sans Mono', 'IBM Plex Mono', 'Cascadia Mono', monospace; }
+      .ink { fill: #0f0e12; }
+      .sec { fill: #3f3f46; }
+      .mut { fill: #595959; }
+      .acc { fill: #c83223; }
+      .box { fill: #ffffff; stroke: #0f0e12; stroke-width: 1; }
+      .line { stroke: #0f0e12; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .hair { stroke: #b2b2b2; stroke-width: 1; fill: none; }
+      .hair-soft { stroke: #e2e2e2; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1660" height="600" fill="#ffffff"/>
+
+  <!-- header -->
+  <text x="40" y="44" class="mono ink" font-size="20" font-weight="500" letter-spacing="1.2">SUBNEXT / SIGNAL FLOW</text>
+  <text x="40" y="68" class="sans mut" font-size="14">固定串联 · 声部内单声道 · 全局总线从 FX1 起为立体声</text>
+  <text x="1620" y="44" class="mono mut" font-size="13" text-anchor="end">MIN-SYNTH-SUBNEXT · ARCH v1.0</text>
+  <line x1="40" y1="86" x2="1620" y2="86" class="hair"/>
+
+  <!-- voice container -->
+  <rect x="40" y="120" width="830" height="332" fill="#f5f5f5" stroke="#0f0e12" stroke-width="1"/>
+  <text x="56" y="148" class="mono ink" font-size="14" font-weight="500" letter-spacing="0.6">VOICE × 16 · MONO</text>
+  <text x="56" y="168" class="sans mut" font-size="13">每采样：LFO / EG → Destination/Depth 调制 → 振荡器 → 噪声 → Mix → HPF → LPF → VCA</text>
+
+  <!-- oscillator and noise boxes -->
+  <rect x="56" y="186" width="176" height="52" class="box"/>
+  <text x="68" y="208" class="mono ink" font-size="14" font-weight="500">OSC 1</text>
+  <text x="68" y="227" class="sans mut" font-size="13">5 waves · PolyBLEP</text>
+
+  <rect x="56" y="248" width="176" height="52" class="box"/>
+  <text x="68" y="270" class="mono ink" font-size="14" font-weight="500">OSC 2</text>
+  <text x="68" y="289" class="sans mut" font-size="13">5 waves · PolyBLEP</text>
+
+  <rect x="56" y="310" width="176" height="52" class="box"/>
+  <text x="68" y="332" class="mono ink" font-size="14" font-weight="500">NOISE</text>
+  <text x="68" y="351" class="sans mut" font-size="13">White / Pink · per voice</text>
+
+  <!-- mixer -->
+  <rect x="284" y="212" width="96" height="86" class="box"/>
+  <text x="332" y="246" class="mono ink" font-size="14" font-weight="500" text-anchor="middle">MIX</text>
+  <text x="332" y="268" class="mono mut" font-size="13" text-anchor="middle">Σ × 1/3</text>
+  <text x="332" y="286" class="sans mut" font-size="13" text-anchor="middle">Levels</text>
+
+  <!-- arrows sources -> mix -->
+  <line x1="232" y1="212" x2="278" y2="238" class="line"/>
+  <line x1="232" y1="274" x2="278" y2="258" class="line"/>
+  <line x1="232" y1="336" x2="278" y2="280" class="line"/>
+
+  <!-- HPF -->
+  <rect x="412" y="228" width="122" height="56" class="box"/>
+  <text x="424" y="252" class="mono ink" font-size="14" font-weight="500">HPF</text>
+  <text x="424" y="271" class="sans mut" font-size="13">12 dB ZDF-SVF</text>
+  <line x1="380" y1="255" x2="406" y2="255" class="line"/>
+
+  <!-- LPF -->
+  <rect x="560" y="228" width="122" height="56" class="box"/>
+  <text x="572" y="252" class="mono ink" font-size="14" font-weight="500">LPF</text>
+  <text x="572" y="271" class="sans mut" font-size="13">12 dB ZDF-SVF</text>
+  <line x1="534" y1="255" x2="554" y2="255" class="line"/>
+
+  <!-- AMP -->
+  <rect x="708" y="228" width="132" height="62" class="box"/>
+  <text x="720" y="252" class="mono ink" font-size="14" font-weight="500">AMP / VCA</text>
+  <text x="720" y="272" class="sans mut" font-size="13">EG × Vel × Level</text>
+  <line x1="682" y1="255" x2="702" y2="255" class="line"/>
+
+  <!-- amp EG -->
+  <rect x="644" y="340" width="196" height="50" class="box"/>
+  <text x="656" y="362" class="mono ink" font-size="14" font-weight="500">AMP EG</text>
+  <text x="656" y="381" class="sans mut" font-size="13">Linear ADSR · Reset / Legato</text>
+  <line x1="736" y1="340" x2="736" y2="296" class="line"/>
+  <text x="746" y="324" class="mono mut" font-size="13">EG</text>
+
+  <!-- voice notes -->
+  <text x="56" y="398" class="sans sec" font-size="13">VCA 增益 = Amp EG × Velocity Gain × clamp(Amp Level + mod, 0, 1)</text>
+  <text x="56" y="418" class="sans mut" font-size="13">Velocity Sensitivity（0–100%）硬连 VCA；Velocity 仍可经路由调其他目标</text>
+  <text x="56" y="438" class="sans mut" font-size="13">Cutoff / Resonance 为独立可共振 SVF；无 Drive、无 PWM、无 FM / Sync</text>
+
+  <!-- voice output to FX1 -->
+  <line x1="840" y1="255" x2="914" y2="255" class="line"/>
+  <text x="877" y="242" class="mono mut" font-size="13" text-anchor="middle">mono ×16</text>
+
+  <!-- FX1 -->
+  <rect x="920" y="180" width="250" height="180" class="box"/>
+  <rect x="920" y="180" width="3" height="180" fill="#eb4433"/>
+  <text x="938" y="208" class="mono ink" font-size="15" font-weight="500" letter-spacing="0.5">FX1 · GLOBAL BUS</text>
+  <text x="938" y="233" class="sans ink" font-size="13">Off · Chorus · Ensemble · Phaser</text>
+  <line x1="938" y1="244" x2="1154" y2="244" class="hair-soft"/>
+  <text x="938" y="265" class="sans mut" font-size="13">Chorus/Ensemble: Rate·Depth·Mix</text>
+  <text x="938" y="285" class="sans mut" font-size="13">Phaser: + Center · Feedback</text>
+  <text x="938" y="311" class="sans acc" font-size="13">mono in → stereo out</text>
+  <text x="938" y="333" class="sans mut" font-size="13">切换模式 → 重置该模式默认值</text>
+
+  <!-- FX2 -->
+  <rect x="1194" y="180" width="236" height="180" class="box"/>
+  <rect x="1194" y="180" width="3" height="180" fill="#eb4433"/>
+  <text x="1212" y="208" class="mono ink" font-size="15" font-weight="500" letter-spacing="0.5">FX2 · DELAY</text>
+  <text x="1212" y="234" class="sans ink" font-size="13">Stereo dual delay lines</text>
+  <text x="1212" y="256" class="sans mut" font-size="13">Time L/R · Link · Tempo Sync</text>
+  <text x="1212" y="276" class="sans mut" font-size="13">Ping-Pong · Tone LPF (feedback)</text>
+  <text x="1212" y="296" class="sans mut" font-size="13">Feedback ≤ 95% · Mix dry/wet</text>
+  <text x="1212" y="322" class="sans acc" font-size="13">stereo in → stereo out</text>
+  <text x="1212" y="344" class="sans mut" font-size="13">FX 参数不接路由调制</text>
+
+  <line x1="1170" y1="255" x2="1188" y2="255" class="line"/>
+
+  <!-- Master -->
+  <rect x="1452" y="204" width="128" height="122" class="box"/>
+  <text x="1466" y="230" class="mono ink" font-size="14" font-weight="500">MASTER</text>
+  <text x="1466" y="254" class="sans ink" font-size="13">Volume</text>
+  <text x="1466" y="272" class="sans mut" font-size="13">−60…+12 dB</text>
+  <text x="1466" y="298" class="sans ink" font-size="13">Soft Limiter</text>
+  <text x="1466" y="316" class="sans mut" font-size="13">→ ±1.0</text>
+
+  <line x1="1430" y1="255" x2="1446" y2="255" class="line"/>
+  <line x1="1580" y1="255" x2="1598" y2="255" class="line"/>
+  <text x="1606" y="250" class="mono ink" font-size="14" font-weight="500">OUT</text>
+  <text x="1606" y="270" class="mono mut" font-size="13">L / R</text>
+
+  <!-- footer -->
+  <line x1="40" y1="494" x2="1620" y2="494" class="hair-soft"/>
+  <text x="40" y="520" class="sans mut" font-size="13">声源：2 × OSC（Sine / Triangle / Pulse50 / Pulse25 / Saw）+ Noise（White / Pink）；三路各带 Level，线性求和后整体 × 1/3 预留余量。</text>
+  <text x="40" y="542" class="sans mut" font-size="13">抗混叠：PolyBLEP 用于 Saw / Pulse50 / Pulse25；Sine / Triangle 直接生成；无 PWM、无振荡器漂移。</text>
+  <text x="40" y="564" class="sans mut" font-size="13">延迟尾音在全局总线自然衰减；声部窃音采用 3 ms 淡出；Master 软限幅在 0.9 以下透明。</text>
+  <rect x="40" y="580" width="6" height="6" fill="#eb4433"/>
+  <text x="54" y="589" class="mono mut" font-size="13">STUDIO PRESS · MONO-GRID · SHARP 0px</text>
+</svg>

@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 840" width="1640" height="840" role="img" aria-labelledby="title desc">
+  <title id="title">SubNext modulation and control (Destination mode)</title>
+  <desc id="desc">MIDI and voice manager, controller state, seven modulation sources each with one destination and one depth parameter, and eleven modulation targets.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f0e12"/>
+    </marker>
+    <style>
+      .sans { font-family: 'Noto Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+      .mono { font-family: 'Noto Sans Mono', 'IBM Plex Mono', 'Cascadia Mono', monospace; }
+      .ink { fill: #0f0e12; }
+      .sec { fill: #3f3f46; }
+      .mut { fill: #595959; }
+      .acc { fill: #c83223; }
+      .box { fill: #ffffff; stroke: #0f0e12; stroke-width: 1; }
+      .box-soft { fill: #f5f5f5; stroke: #0f0e12; stroke-width: 1; }
+      .line { stroke: #0f0e12; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .hair { stroke: #b2b2b2; stroke-width: 1; fill: none; }
+      .hair-soft { stroke: #e2e2e2; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1640" height="840" fill="#ffffff"/>
+
+  <!-- header -->
+  <text x="40" y="44" class="mono ink" font-size="20" font-weight="500" letter-spacing="1.2">SUBNEXT / MODULATION &amp; CONTROL</text>
+  <text x="40" y="68" class="sans mut" font-size="14">逐采样调制 · Destination 模式（每源 1 目标 + 1 深度）· 无 Via / 乘法 · Init 全 None</text>
+  <text x="1600" y="44" class="mono mut" font-size="13" text-anchor="end">MIN-SYNTH-SUBNEXT · ARCH v1.0</text>
+  <line x1="40" y1="86" x2="1600" y2="86" class="hair"/>
+
+  <!-- ============ COLUMN 1: INPUT / CONTROL ============ -->
+  <rect x="40" y="122" width="254" height="56" class="box"/>
+  <text x="54" y="146" class="mono ink" font-size="14" font-weight="500">MIDI IN / KEYBOARD</text>
+  <text x="54" y="165" class="sans mut" font-size="13">Notes · CC1/11/64 · Pitch Bend</text>
+
+  <line x1="136" y1="178" x2="136" y2="212" class="line"/>
+
+  <rect x="40" y="218" width="254" height="152" class="box"/>
+  <text x="54" y="242" class="mono ink" font-size="14" font-weight="500">VOICE MANAGER</text>
+  <line x1="54" y1="252" x2="280" y2="252" class="hair-soft"/>
+  <text x="54" y="274" class="sans ink" font-size="13">Poly 16 · Mono · Legato</text>
+  <text x="54" y="294" class="sans mut" font-size="13">Last-note stack · Sustain hold</text>
+  <text x="54" y="314" class="sans mut" font-size="13">Steal: Release → oldest, 3 ms fade</text>
+  <text x="54" y="338" class="sans acc" font-size="13">Note On / Off → per-voice area</text>
+  <text x="54" y="356" class="sans mut" font-size="13">hold keys / sustain CC64 = note logic</text>
+
+  <polyline points="294,150 310,150 310,497 294,497" class="line"/>
+
+  <rect x="40" y="420" width="254" height="160" class="box"/>
+  <text x="54" y="444" class="mono ink" font-size="14" font-weight="500">CONTROLLER STATE</text>
+  <line x1="54" y1="454" x2="280" y2="454" class="hair-soft"/>
+  <text x="54" y="476" class="sans ink" font-size="13">ModWheel (CC1) → 0..1</text>
+  <text x="54" y="496" class="sans ink" font-size="13">Expression (CC11) → 0..1</text>
+  <text x="54" y="516" class="sans ink" font-size="13">Pitch Bend → −1..+1</text>
+  <text x="54" y="538" class="sans mut" font-size="13">smoothed ~10 ms</text>
+  <text x="54" y="560" class="sans acc" font-size="13">Pitch Bend → Global Pitch (hardwired)</text>
+
+  <line x1="294" y1="240" x2="374" y2="190" class="line"/>
+
+  <!-- ============ COLUMN 2: SOURCES ============ -->
+  <text x="384" y="112" class="mono ink" font-size="14" font-weight="500" letter-spacing="0.5">MODULATION SOURCES</text>
+
+  <rect x="384" y="126" width="314" height="326" class="box-soft"/>
+  <text x="398" y="148" class="mono ink" font-size="14" font-weight="500">PER-VOICE SOURCES (×16)</text>
+
+  <rect x="398" y="160" width="286" height="48" class="box"/>
+  <text x="410" y="180" class="mono ink" font-size="14" font-weight="500">LFO 1 &amp; LFO 2 · ±1</text>
+  <text x="410" y="198" class="sans mut" font-size="13">Sine/Tri/Square · Free or Sync · KeySync</text>
+
+  <rect x="398" y="216" width="286" height="48" class="box"/>
+  <text x="410" y="236" class="mono ink" font-size="14" font-weight="500">EG2</text>
+  <text x="410" y="254" class="sans mut" font-size="13">Linear ADSR · 0..1 · Note On retrigger</text>
+
+  <rect x="398" y="272" width="286" height="48" class="box"/>
+  <text x="410" y="292" class="mono ink" font-size="14" font-weight="500">VELOCITY</text>
+  <text x="410" y="310" class="sans mut" font-size="13">0..1 · latched at Note On</text>
+
+  <rect x="398" y="328" width="286" height="48" class="box"/>
+  <text x="410" y="348" class="mono ink" font-size="14" font-weight="500">KEYTRACK</text>
+  <text x="410" y="366" class="mono mut" font-size="13">clamp((note − 60) / 48, −1, +1)</text>
+
+  <text x="398" y="402" class="sans mut" font-size="13">每声部独立相位 / 包络进程；</text>
+  <text x="398" y="422" class="sans mut" font-size="13">LFO 与 EG2 不共享状态。</text>
+  <text x="398" y="440" class="sans mut" font-size="13">Velocity 与 Keytrack 在触发时确定。</text>
+
+  <line x1="698" y1="280" x2="754" y2="280" class="line"/>
+
+  <!-- global sources -->
+  <rect x="384" y="472" width="314" height="138" class="box"/>
+  <rect x="384" y="472" width="3" height="138" fill="#eb4433"/>
+  <text x="400" y="496" class="mono ink" font-size="14" font-weight="500">GLOBAL SOURCES (shared)</text>
+  <text x="400" y="520" class="sans ink" font-size="13">ModWheel (CC1) → 0..1</text>
+  <text x="400" y="540" class="sans ink" font-size="13">Expression (CC11) → 0..1</text>
+  <text x="400" y="564" class="sans mut" font-size="13">来自 Controller State，平滑后同一值</text>
+  <text x="400" y="584" class="sans mut" font-size="13">作用于所有活跃声部。</text>
+
+  <line x1="698" y1="538" x2="754" y2="538" class="line"/>
+
+  <!-- ============ COLUMN 3: DESTINATION MODE ============ -->
+  <rect x="760" y="126" width="360" height="560" class="box" stroke-width="1.5"/>
+  <rect x="760" y="126" width="360" height="3" fill="#eb4433"/>
+  <text x="778" y="158" class="mono ink" font-size="16" font-weight="500" letter-spacing="0.4">DESTINATION MODE · 7 SOURCES</text>
+  <text x="778" y="180" class="sans mut" font-size="13">每个源只有一个 Destination 与一个 Modulation 深度</text>
+
+  <!-- source panel example -->
+  <rect x="778" y="194" width="324" height="150" fill="#f5f5f5" stroke="#b2b2b2" stroke-width="1"/>
+  <text x="792" y="218" class="mono ink" font-size="13" font-weight="500">SOURCE PANEL · LFO 1 (EXAMPLE)</text>
+
+  <rect x="792" y="232" width="170" height="52" class="box"/>
+  <text x="802" y="251" class="mono ink" font-size="13" font-weight="500">Destination</text>
+  <text x="802" y="270" class="sans ink" font-size="13">Osc1Pitch ▾</text>
+
+  <rect x="976" y="232" width="112" height="52" class="box"/>
+  <text x="986" y="251" class="mono ink" font-size="13" font-weight="500">Modulation</text>
+  <text x="986" y="270" class="mono ink" font-size="13">+2.0 st</text>
+
+  <text x="792" y="306" class="sans mut" font-size="13">源值 × Depth 发往唯一目标；单位随目标变化。</text>
+  <text x="792" y="326" class="sans mut" font-size="13">LFO1 有且仅有 Osc1Pitch 这一个目标。</text>
+
+  <!-- seven sources -->
+  <rect x="778" y="358" width="324" height="150" class="box"/>
+  <text x="792" y="380" class="mono ink" font-size="13" font-weight="500">7 SOURCES · 各自独立配置</text>
+  <text x="792" y="404" class="sans ink" font-size="13">LFO 1 · LFO 2 · EG2 · Velocity</text>
+  <text x="792" y="424" class="sans ink" font-size="13">ModWheel · Expression · Keytrack</text>
+  <line x1="792" y1="436" x2="1088" y2="436" class="hair-soft"/>
+  <text x="792" y="456" class="sans mut" font-size="13">每个源：1 个 Destination（None + 11 目标）</text>
+  <text x="792" y="476" class="sans mut" font-size="13">1 个 Depth（−1..+1，显示目标自然单位）</text>
+  <text x="792" y="496" class="sans mut" font-size="13">Destination = None 或 Depth = 0 → 忽略</text>
+
+  <!-- natural units -->
+  <rect x="778" y="522" width="324" height="100" class="box"/>
+  <text x="792" y="544" class="mono ink" font-size="13" font-weight="500">NATURAL UNITS AT |Depth| = 1</text>
+  <line x1="792" y1="552" x2="1088" y2="552" class="hair-soft"/>
+  <text x="792" y="570" class="sans ink" font-size="13">Pitch (Global / OSC 1 / OSC 2)</text>
+  <text x="1088" y="570" class="mono ink" font-size="13" text-anchor="end">±48 st</text>
+  <text x="792" y="590" class="sans ink" font-size="13">Cutoff (HPF / LPF)</text>
+  <text x="1088" y="590" class="mono ink" font-size="13" text-anchor="end">±8 oct</text>
+  <text x="792" y="610" class="sans ink" font-size="13">Level / Res / Amp Level</text>
+  <text x="1088" y="610" class="mono ink" font-size="13" text-anchor="end">±100%</text>
+
+  <text x="778" y="640" class="sans mut" font-size="13">多个源可指向同一目标：相加后钳制。</text>
+  <text x="778" y="658" class="sans mut" font-size="13">同一源只有一个目标；无 Via / 乘法。</text>
+  <text x="778" y="676" class="sans mut" font-size="13">Init：7 源 Destination = None，Depth = 0。</text>
+
+  <!-- ============ COLUMN 4: TARGETS ============ -->
+  <text x="1200" y="112" class="mono ink" font-size="14" font-weight="500" letter-spacing="0.5">MODULATION TARGETS (11)</text>
+
+  <!-- pitch -->
+  <rect x="1200" y="126" width="384" height="118" class="box-soft"/>
+  <text x="1216" y="150" class="mono ink" font-size="14" font-weight="500">PITCH · semitones (additive)</text>
+  <text x="1216" y="176" class="sans ink" font-size="13">Global Pitch</text>
+  <text x="1568" y="176" class="sans mut" font-size="13" text-anchor="end">both OSC + hardwired Pitch Bend</text>
+  <text x="1216" y="198" class="sans ink" font-size="13">OSC 1 Pitch</text>
+  <text x="1216" y="220" class="sans ink" font-size="13">OSC 2 Pitch</text>
+  <line x1="1120" y1="185" x2="1194" y2="185" class="line"/>
+
+  <!-- levels -->
+  <rect x="1200" y="256" width="384" height="118" class="box-soft"/>
+  <text x="1216" y="280" class="mono ink" font-size="14" font-weight="500">LEVELS · percent</text>
+  <text x="1216" y="306" class="sans ink" font-size="13">OSC 1 Level</text>
+  <text x="1216" y="328" class="sans ink" font-size="13">OSC 2 Level</text>
+  <text x="1216" y="350" class="sans ink" font-size="13">Noise Level</text>
+  <line x1="1120" y1="315" x2="1194" y2="315" class="line"/>
+
+  <!-- filters -->
+  <rect x="1200" y="386" width="384" height="152" class="box-soft"/>
+  <text x="1216" y="410" class="mono ink" font-size="14" font-weight="500">FILTERS · cutoff oct / res percent</text>
+  <text x="1216" y="436" class="sans ink" font-size="13">HPF Cutoff</text>
+  <text x="1216" y="458" class="sans ink" font-size="13">HPF Resonance</text>
+  <text x="1216" y="480" class="sans ink" font-size="13">LPF Cutoff</text>
+  <text x="1216" y="502" class="sans ink" font-size="13">LPF Resonance</text>
+  <text x="1216" y="524" class="sans mut" font-size="13">+ per-filter Keytrack knob (0–100%, not a route)</text>
+  <line x1="1120" y1="462" x2="1194" y2="462" class="line"/>
+
+  <!-- amp -->
+  <rect x="1200" y="550" width="384" height="100" class="box-soft"/>
+  <text x="1216" y="574" class="mono ink" font-size="14" font-weight="500">AMP LEVEL · percent</text>
+  <text x="1216" y="600" class="sans ink" font-size="13">VCA total gain × clamp(Amp Level + mod)</text>
+  <text x="1216" y="622" class="sans mut" font-size="13">Applied after Amp EG; also × Velocity Gain</text>
+  <text x="1216" y="640" class="sans mut" font-size="13">(built-in sensitivity 0–100%, hardwired to VCA)</text>
+  <line x1="1120" y1="600" x2="1194" y2="600" class="line"/>
+
+  <!-- footer -->
+  <line x1="40" y1="704" x2="1600" y2="704" class="hair-soft"/>
+  <text x="40" y="730" class="sans mut" font-size="13">每声部独立：LFO1 / LFO2 / EG2 / Velocity / Keytrack 在各自 Voice 内求值，16 声部可拥有不同相位与包络进程。</text>
+  <text x="40" y="752" class="sans mut" font-size="13">全局共享：ModWheel / Expression 平滑后广播到所有活跃声部；Pitch Bend 硬连线到 Global Pitch（±pitchbend.range 半音）。</text>
+  <text x="40" y="774" class="sans mut" font-size="13">不进入路由：Sustain（CC64，仅音符逻辑）；Aftertouch / MPE v1 不支持；包络时间、LFO 参数、波形、FX 参数均不是调制目标。</text>
+  <text x="40" y="796" class="sans mut" font-size="13">Destination 模式：每个调制源有且只有一个 Destination 与一个 Depth；多个源可指向同一目标并相加。</text>
+  <rect x="40" y="810" width="6" height="6" fill="#eb4433"/>
+  <text x="54" y="819" class="mono mut" font-size="13">STUDIO PRESS · MONO-GRID · SHARP 0px</text>
+</svg>
