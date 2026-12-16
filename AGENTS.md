@@ -47,3 +47,4 @@ https://github.com/PuArchitect/studio-press
 - 版本现状：v1.0 已验收发布（GitHub `Subtractive-Next`）；v1.2 进行中——EG3 自由调制源 + 经典模拟风指数包络（Attack 线性，Decay / Release 指数 90% 语义）。VST3、界面分区、FigCraft 归入 v2 GUI 重制。
 - 许可：GPLv3（与 JUCE 7 的 GPLv3 开源路径兼容）；见 `docs/architecture.md` 第 0 节与第 13 节。
 - 音频线程禁止动态内存分配、加锁、文件 IO 与日志。
+- 版本验收后（固定流程）：核对 `docs/architecture.md` 与 `docs/ui-controls.md` 与实现同步——参数计数、算法 / 曲线描述、里程碑与变更记录、Changelog——并随版本提交推送。

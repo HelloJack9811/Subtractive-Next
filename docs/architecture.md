@@ -52,7 +52,7 @@
 - FX2 全局总线：立体声双延迟线，Link、Ping-Pong、Tone、Tempo Sync，Feedback 上限 95%。
 - 主输出：Master Volume（FX2 之后）+ 软限幅保护；声部内单声道，FX1 起产生立体声。
 - 全部参数注册为 APVTS 参数（v1.0 供原生界面与预设使用；后续加入 VST3 时全部暴露为宿主自动化参数）；JSON 状态与预设文件保存/加载；上一个 / 下一个预设。
-- 原生功能界面（UI-1）：用 JUCE 内置控件覆盖 78 个参数，包含预设栏与分组面板；不追求最终视觉。
+- 参数界面：预设栏 + JUCE Generic 参数界面覆盖全部 84 个参数（v1.0 交付形态；分组面板 / 自绘 UI 归入 v2）。
 - MIDI 输入：Standalone MIDI 设备直连（用户硬件键盘；屏幕键盘已取消，2026-12-15 变更）。
 - CMake 构建；确定性 DSP 单元测试；无 GUI 离线渲染测试。
 - v1.0 交付格式：仅 Standalone（Windows 64-bit）；VST3 推迟到 v1.0 功能验证通过之后。
@@ -285,7 +285,7 @@ E:\MinSynth-SubNext\
 ```json
 {
   "format": "subnext.preset",
-  "version": 1,
+  "version": 2,
   "name": "Init",
   "parameters": {
     "voice.mode": "Poly",
@@ -323,7 +323,7 @@ E:\MinSynth-SubNext\
   - 调制源 Depth 写归一化 `-1..+1`；Destination 写选项键（`None`、`Osc1Pitch` 等）。UI 按目标显示自然单位，JSON 固定存归一化深度，避免目标切换后歧义。
 - 读取规则：
   - 缺失字段填默认值；未知字段忽略；非法值钳制到范围或回退默认值；损坏 JSON 不修改当前状态。
-  - `version` 小于当前版本时走迁移函数 `PresetMigration::migrate(json, fromVersion)`；当前 `version = 1`。
+  - `version` 小于当前版本时走迁移函数 `PresetMigration::migrate(json, fromVersion)`；当前 `version = 2`（v2 新增 EG3，v1 预设加载时 EG3 各字段填默认值）。
 - 处理器状态：`getStateInformation` 输出同一结构的 JSON（`format: "subnext.state"`，同样带 `version`）；`setStateInformation` 解析后应用到 APVTS 与引擎。v1.0 中该接口用于 Standalone 状态保存，后续 VST3 直接复用为宿主状态保存。
 - 预设文件：扩展名 `.subnext`，内容为 UTF-8 JSON；`PresetManager` 负责保存、加载、导入导出与上一个 / 下一个。
   - 不含工厂音色库。
@@ -385,7 +385,7 @@ H1 要求切换到某个模式时，该模式参数重置为默认值。实现�
   - 同音重复：每个 Note On 分配独立声部；Note Off 释放最早分配且未释放的同音声部（允许复音叠同音）。
 - **Mono**：只使用 1 个声部；最后按下的音优先（Last-Note Priority）。
   - 维护“按住键栈”：Note On 入栈并立即触发；Note Off 时若松开的是当前音，则回到栈中仍按住的最近一个音，并重新触发（Mono 模式）。
-  - 重叠 Note On 时：Mono 模式重新触发 Amp EG、EG2，并重置振荡器相位到固定相位。
+  - 重叠 Note On 时：Mono 模式重新触发 Amp EG、EG2、EG3，并重置振荡器相位到固定相位。
 - **Legato**：同样单声部、Last-Note Priority，但重叠按键的 Note On **只改变音高**：不重新触发 Amp EG / EG2，不重置振荡器相位；发声包络从当前电平继续。
   - 没有滑音（Portamento）；音高变化在事件采样点立即生效。
   - 所有按键松开后再按下新音，视为新的乐句起点，正常触发。
@@ -413,7 +413,7 @@ Idle ──Note On──► Attack ──► Decay ──► Sustain
 
 - 窃音：任意发声状态 ──► `StealFade`（3 ms 淡出）──► 触发排队的新音符。
 - 声部状态只在音频线程内修改；UI 与宿主（后续 VST3）不能直接触碰 Voice。
-- 释放完成判定：Amp EG 进入 Idle（Release 段结束且电平到 0）后 Voice 回收到空闲池；EG2 同时置 Idle。
+- 释放完成判定：Amp EG 进入 Idle（Release 段结束且电平到 0）后 Voice 回收到空闲池；EG2 / EG3 同时置 Idle。
 
 ---
 
@@ -547,19 +547,19 @@ fc        = clamp(2^fcOct, 20, min(20000, 0.45 * sampleRate))
 
 Amp EG、EG2 与 EG3（v1.2）共用同一个 ADSR 实现（`Adsr`），每声部独立实例。曲线为经典模拟风指数：Attack 线性上升；Decay / Release 为凸形指数衰减——ms 参数按「走完剩余距离的 90% / 降到起始值的 10%」解释，末端数值吸附（Decay 距 sustain < 0.001、Release 电平 < 1e-4）。
 
-| 参数 | 范围 | 默认（Amp / EG2） | 说明 |
+| 参数 | 范围 | 默认（Amp / EG2 / EG3） | 说明 |
 | :--- | :--- | :--- | :--- |
-| Attack | 1–10000 ms（对数） | 5 ms / 5 ms | 从 0 → 1 的线性上升。 |
-| Decay | 1–10000 ms（对数） | 200 ms / 300 ms | 从 1 → Sustain 的线性下降。 |
-| Sustain | 0–100% | 100% / 100% | 保持电平。 |
-| Release | 1–10000 ms（对数） | 100 ms / 100 ms | Note Off 后从当前电平 → 0 的线性下降。 |
+| Attack | 1–10000 ms（对数） | 5 ms / 5 ms / 5 ms | 从 0 → 1 的线性上升。 |
+| Decay | 1–10000 ms（对数） | 200 ms / 300 ms / 300 ms | 从 1 → Sustain 的指数衰减（decayMs 内走完剩余距离的 90%，末端吸附）。 |
+| Sustain | 0–100% | 100% / 100% / 100% | 保持电平。 |
+| Release | 1–10000 ms（对数） | 100 ms / 100 ms / 100 ms | Note Off 后从当前电平指数下降（releaseMs 后余 10%，末端吸附）。 |
 
 - 曲线：**经典模拟风指数**（2026-12-16 变更，覆盖 E1 的线性选择）：Attack 保持线性；Decay / Release 指数衰减。不提供 Curve 旋钮。
 - 状态：`Idle`、`Attack`、`Decay`、`Sustain`、`Release`。每采样更新一次。
 - 斜率用每采样增量实现：`attackInc = 1 / (A_ms * 0.001 * sampleRate)`；Decay 负斜率 `(1 − S) / D`；Release 按当前电平与 `R` 计算到 0 的斜率（或 `level / releaseSamples`）。
 - **触发行为**：
   - Amp EG：`amp.env_trigger = Reset` → 从 0 开始；`Legato` → 从当前电平继续上升（不跳变）。Note On 发生在 Release 段时，同样按该模式重新进入 Attack。
-  - EG2：每次触发（Note On 或被 Mono 重新触发）从 0 重新开始；Legato 重叠按键不触发。
+  - EG2 / EG3：每次触发（Note On 或被 Mono 重新触发）从 0 重新开始；Legato 重叠按键不触发。
 - 包络参数不参与路由调制（E5），不作为调制目标。
 - EG2 输出 0..1 单极性，作为调制源进入调制系统。
 - 释放结束（电平 ≤ 0）后输出 0，并可被 VoiceManager 回收（由 Amp EG Idle 决定）。
@@ -818,7 +818,7 @@ softLimit(x):
 | `VoiceManagerTests` | Poly 16 声部分配；窃音优先级（先 Release 再最老）；3 ms 淡出；同音复音；Mono Last-Note 栈；Legato 不重触发；Sustain 延迟释放；All Notes Off。 |
 | `EffectsTests` | FX1 四模式输出有限、Off 直通、模式切换参数重置默认值；Chorus / Ensemble 调制延迟；Phaser 6 级全通与反馈限幅；Delay 左右时间、Link、Ping-Pong、Feedback 封顶、Tone 低通、Tempo Sync 时间换算。 |
 | `SerializationTests` | 84 个参数 JSON 往返一致；缺失填默认、未知忽略、非法回退；版本迁移入口；处理器状态与预设结构；预设文件保存 / 读取。 |
-| `ParameterLayoutTests` | 参数 ID 唯一；数量 78；选项键与 `ParameterSpecs` 一致；全部注册为可自动化的 APVTS 参数（v1.0 在 Standalone 内验证参数读写，后续 VST3 暴露给宿主）；范围 / 默认值匹配 `ui-controls.md`。 |
+| `ParameterLayoutTests` | 参数 ID 唯一；数量 84；选项键与 `ParameterSpecs` 一致；全部注册为可自动化的 APVTS 参数（v1.0 在 Standalone 内验证参数读写，后续 VST3 暴露给宿主）；范围 / 默认值匹配 `ui-controls.md`。 |
 
 ### 10.2 无 GUI 离线渲染测试
 
@@ -864,11 +864,11 @@ softLimit(x):
 | 里程碑 | 内容 | 退出条件 |
 | :--- | :--- | :--- |
 | **M0 工作区与骨架** | 初始化 CMake / JUCE 7.0.15-security 工程；`subnext_dsp`、`subnext_engine`、`subnext_params`、`SubNext` Standalone 目标（`FORMATS Standalone`）、`subnext_tests`、`subnext_render` 空壳；参数 ID / 规格表草案。 | CMake 配置成功；Standalone 能加载空插件；测试运行器可运行。 |
-| **M1 基础发声** | Oscillator（5 波形 + PolyBLEP）、Noise（White/Pink）、Mixer ×1/3、Amp EG（线性 ADSR）、VCA（Velocity / Amp Level）、基础 Poly 16 声部；`EngineParams` 直驱测试。 | 单音 / 和弦可听；振荡器 / 噪声 / 包络 / 参数测试通过；离线渲染用例 1 通过。 |
+| **M1 基础发声** | Oscillator（5 波形 + PolyBLEP）、Noise（White/Pink）、Mixer ×1/3、Amp EG（v1.0 时为线性 ADSR；v1.2 起改指数）、VCA（Velocity / Amp Level）、基础 Poly 16 声部；`EngineParams` 直驱测试。 | 单音 / 和弦可听；振荡器 / 噪声 / 包络 / 参数测试通过；离线渲染用例 1 通过。 |
 | **M2 滤波与声部管理** | HPF / LPF ZDF-SVF（Res、自激、Keytrack）；Poly / Mono / Legato；Sustain；窃音；Pitch Bend；控制器平滑。 | 滤波测试、VoiceManager 测试通过；4 种模式试听正常。 |
 | **M3 调制系统** | LFO1 / LFO2（三波形、同步、Key Sync）；EG2；Destination 模式（每源 1 目标 + 1 深度）→ 11 个目标；逐采样求值；自然单位显示。 | Modulation / LFO 测试通过；调制路由离线渲染用例通过。 |
 | **M4 全局效果与输出** | FX1（Off / Chorus / Ensemble / Phaser + 模式切换重置）；FX2 Delay（Link / Ping-Pong / Tone / Sync / 反馈封顶）；Master Volume + Soft Limiter。 | Effects 测试通过；立体声输出与尾音正常；离线渲染用例 4 通过。 |
-| **M5 预设、参数与 Standalone** | 78 参数 APVTS 布局；JSON 状态与预设；上一个 / 下一个；Standalone MIDI 直连（屏幕键盘取消）。 | 参数布局 / 序列化测试通过；Standalone 预设保存加载、上一 / 下一、硬件 MIDI 演奏正常。宿主自动化验证归入 v1.0 之后的 VST3 阶段。 |
+| **M5 预设、参数与 Standalone** | 78 参数 APVTS 布局（v1.2 起 84）；JSON 状态与预设；上一个 / 下一个；Standalone MIDI 直连（屏幕键盘取消）。 | 参数布局 / 序列化测试通过；Standalone 预设保存加载、上一 / 下一、硬件 MIDI 演奏正常。宿主自动化验证归入 v1.0 之后的 VST3 阶段。 |
 | **M6 界面（归入 v2 GUI 重制）** | 原分组界面 / FigCraft 设计稿 / 最终自绘 UI 不在 v1.0 推进（2026-12-15 定版）；v1.0 以预设栏 + Generic 参数界面通过功能验收。 | v2 启动时：控件清单全覆盖；UI 流程、模式切换与数值显示符合设计稿；回归测试全部通过。 |
 
 ---

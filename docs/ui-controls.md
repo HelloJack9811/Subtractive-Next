@@ -89,8 +89,8 @@
 
 | 参数 ID | 界面标签 | 类型 | 范围 | 默认 | 单位 | 备注 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `amp.attack` | Attack | 浮点（对数） | 1–10000 | 5 | ms | 线性 ADSR |
-| `amp.decay` | Decay | 浮点（对数） | 1–10000 | 200 | ms | 线性 ADSR |
+| `amp.attack` | Attack | 浮点（对数） | 1–10000 | 5 | ms | 线性上升 |
+| `amp.decay` | Decay | 浮点（对数） | 1–10000 | 200 | ms | 指数衰减（90% 时长语义） |
 | `amp.sustain` | Sustain | 浮点 | 0–100 | 100 | % | |
 | `amp.release` | Release | 浮点（对数） | 1–10000 | 100 | ms | |
 | `amp.velocity` | Velocity Sensitivity | 浮点 | 0–100 | 50 | % | 硬连 VCA：`gain = (1−s) + s·velocity`；不是路由 |
@@ -101,7 +101,7 @@
 
 | 参数 ID | 界面标签 | 类型 | 范围 / 选项 | 默认 | 单位 | 备注 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `eg2.attack` | Attack | 浮点（对数） | 1–10000 | 5 | ms | 线性 ADSR；0–1 单极输出 |
+| `eg2.attack` | Attack | 浮点（对数） | 1–10000 | 5 | ms | 指数 ADSR（Attack 线性）；0–1 单极输出 |
 | `eg2.decay` | Decay | 浮点（对数） | 1–10000 | 300 | ms | |
 | `eg2.sustain` | Sustain | 浮点 | 0–100 | 100 | % | |
 | `eg2.release` | Release | 浮点（对数） | 1–10000 | 100 | ms | |
