@@ -626,6 +626,7 @@ vcaGain      = ampEnv * velocityGain * ampLevel * stealFadeGain
 | LFO1（`lfo1.`） | `lfo1.destination` | `lfo1.depth` | 每声部 |
 | LFO2（`lfo2.`） | `lfo2.destination` | `lfo2.depth` | 每声部 |
 | EG2（`eg2.`） | `eg2.destination` | `eg2.depth` | 每声部 |
+| EG3（`eg3.`，v1.2） | `eg3.destination` | `eg3.depth` | 每声部 |
 | Velocity（`velocity.`） | `velocity.destination` | `velocity.depth` | 每声部（Note On 锁存） |
 | ModWheel（`modwheel.`） | `modwheel.destination` | `modwheel.depth` | 全局 |
 | Expression（`expression.`） | `expression.destination` | `expression.depth` | 全局 |

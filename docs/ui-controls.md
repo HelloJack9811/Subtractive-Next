@@ -252,6 +252,7 @@
 | LPF | `lpf.*` | 3 个控件 |
 | Amp | `amp.attack/decay/sustain/release/velocity/level/env_trigger` | 7 个控件（不含自由调制目标） |
 | EG2 | `eg2.attack/decay/sustain/release` + `eg2.destination` + `eg2.depth` | 6 个控件 |
+| EG3 | `eg3.attack/decay/sustain/release` + `eg3.destination` + `eg3.depth` | 6 个控件 |
 | LFO 1 | `lfo1.shape/rate/sync/division/key_sync` + `lfo1.destination` + `lfo1.depth` | 7 个控件 |
 | LFO 2 | `lfo2.shape/rate/sync/division/key_sync` + `lfo2.destination` + `lfo2.depth` | 7 个控件 |
 | Controllers | Velocity / ModWheel / Expression / Keytrack 各一组 Destination + Modulation | 8 个控件（4 × 2） |
