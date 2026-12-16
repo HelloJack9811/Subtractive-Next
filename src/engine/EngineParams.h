@@ -116,6 +116,7 @@ struct EngineParams {
     // 包络
     AmpParams amp;
     AdsrParams eg2;                // Init: 5 / 300 / 100% / 100（EG2 恒为 Reset 重触发）
+    AdsrParams eg3;                // v1.2：自由调制源，与 EG2 同规格同默认值
 
     // LFO
     LfoParams lfo1;

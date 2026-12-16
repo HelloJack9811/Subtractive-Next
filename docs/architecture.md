@@ -30,6 +30,7 @@
 | LFO / Delay 同步档位 | F2 补充 whole / 2nd / 4th / 8th / 16th / 32nd；I2 的 Delay 同步未单列档位 | 两者共用同一组 6 档直分：`1/1`、`1/2`、`1/4`、`1/8`、`1/16`、`1/32`（不含附点与三连音）。 |
 | 许可与 JUCE 版本（2026-12-15 确认） | A6 选“开源 GPLv3 —— 与 JUCE GPL 条款兼容”；MinSynth 现有 JUCE 9.0.5 为 AGPLv3 或商业许可 | **改用 GPLv3 的 JUCE 7.0.15-security（GPLv3 / 商业双许可，本项目走 GPLv3 开源路径）**，不使用 MinSynth 的 JUCE 9.0.5。项目按 GPLv3 发布；见第 1.3 节与第 13 节。 |
 | 屏幕键盘（2026-12-15 变更） | A5 勾选“Standalone 屏幕键盘” | **取消屏幕键盘**：用户直接连接硬件 MIDI 键盘，Standalone 的 MIDI 设备输入统一进 `MidiBuffer` 处理路径。 |
+| 包络曲线与 EG3（2026-12-16 变更，v1.2） | E1 线性 ADSR；EG2 为唯一自由包络源 | **全部包络（Amp EG / EG2 / EG3）改用经典模拟风指数曲线**：Attack 保持线性，Decay / Release 为指数衰减，ms 语义为「达到目标约 90% 的时长」，末端数值吸附；**新增 EG3 自由调制源**（与 EG2 同规格），调制源 7 → 8、参数 78 → 84；预设版本 v1 → v2 自动迁移。 |
 | 界面分区与重绘（2026-12-15 定版） | J1 / J5 原流程：原生分组界面（UI-1）→ FigCraft 设计稿（UI-2）→ 最终重绘（UI-3） | **M5 验收通过后，用户决定界面分区推迟到 v2 GUI 重制**；v1.0 以预设栏 + Generic 参数界面交付，UI-1 / UI-2 / UI-3 全部归入 v2，当前不推进。 |
 | 波形切换 | C2 选“立即切换，接受轻微咔哒” | 波形参数变化在下一个采样直接生效，不做交叉淡化。 |
 | 噪声 | C8 每个声部独立生成；C7 White / Pink 离散切换、Level 可调制 | 每个 Voice 持有独立 PRNG 与粉噪声状态。 |
@@ -45,8 +46,8 @@
 - 2 个振荡器，各有 5 档离散波形（sine / triangle / 50% pulse / 25% pulse / saw），PolyBLEP 抗混叠，无 PWM，不参与调制。
 - White / Pink 噪声，每声部独立生成，White / Pink 离散切换。
 - 两个 12 dB/oct ZDF-SVF 滤波器（HPF → LPF），各自可共振到自激，各带 Keytrack 旋钮；无 Drive。
-- Amp EG：线性 ADSR，固定用于 VCA；EG2：同规格线性 ADSR，作为自由调制源。
-- 调制系统：LFO1、LFO2、EG2、Velocity、ModWheel、Expression、Keytrack 七个源；Destination 模式（每源 1 个 Destination + 1 个 Modulation 深度，单源单目标）；逐采样计算；深度按目标自然单位显示；多源可指向同一目标相加。
+- Amp EG / EG2 / EG3：经典模拟风指数 ADSR（Attack 线性；Decay / Release 指数，90% 时长语义）。Amp EG 固定用于 VCA，EG2 / EG3 为自由调制源。
+- 调制系统：LFO1、LFO2、EG2、EG3、Velocity、ModWheel、Expression、Keytrack 八个源；Destination 模式（每源 1 个 Destination + 1 个 Modulation 深度，单源单目标）；逐采样计算；深度按目标自然单位显示；多源可指向同一目标相加。
 - FX1 全局总线：Off / Chorus / Ensemble / Phaser 四选一，切换模式时重置该模式参数为默认值。
 - FX2 全局总线：立体声双延迟线，Link、Ping-Pong、Tone、Tempo Sync，Feedback 上限 95%。
 - 主输出：Master Volume（FX2 之后）+ 软限幅保护；声部内单声道，FX1 起产生立体声。
@@ -128,8 +129,8 @@ Amp EG ────────────────► VCA（× Velocity Gai
 ```
 MIDI 设备 ─► VoiceManager（Note On/Off、Sustain、Mono 栈、窃音）
                └► ControllerState（ModWheel、Expression、Pitch Bend）
-Voice 内：LFO1、LFO2、EG2、Velocity、Keytrack ─┐
-全局：ModWheel、Expression ───────────────────┼─► 7 × (Destination, Depth)（逐采样，加法）
+Voice 内：LFO1、LFO2、EG2、EG3、Velocity、Keytrack ─┐
+全局：ModWheel、Expression ───────────────────┼─► 8 × (Destination, Depth)（逐采样，加法）
                                               │        │
                                               │        ▼
                                               │   11 个调制目标（Pitch / Level / Cutoff / Res / Amp Level）
@@ -162,7 +163,7 @@ E:\MinSynth-SubNext\
 │  └─ JUCE\7.0.15-security\      ← GPLv3 JUCE 源码（或由 SUBNEXT_JUCE_DIR 指定）
 ├─ docs\
 │  ├─ architecture.md            ← 本文件
-│  ├─ ui-controls.md             ← 控件与参数清单（78 个参数）
+│  ├─ ui-controls.md             ← 控件与参数清单（84 个参数）
 │  ├─ requirements-answers.md
 │  ├─ requirements-grill.html
 │  └─ diagrams\
@@ -173,7 +174,7 @@ E:\MinSynth-SubNext\
 │  │  ├─ Oscillator.h/.cpp       ← 5 档波形 + PolyBLEP + 相位
 │  │  ├─ Noise.h/.cpp            ← White/Pink、PRNG
 │  │  ├─ SvfFilter.h/.cpp        ← TPT/ZDF SVF，12 dB/oct
-│  │  ├─ Adsr.h/.cpp             ← 线性 ADSR 状态机
+│  │  ├─ Adsr.h/.cpp             ← 经典模拟风指数 ADSR 状态机
 │  │  ├─ Lfo.h/.cpp              ← Sine/Triangle/Square、相位
 │  │  ├─ DelayLine.h             ← 分数延迟线（线性/三次插值）
 │  │  ├─ Chorus.h/.cpp           ← 两路 BBD 风格
@@ -194,7 +195,7 @@ E:\MinSynth-SubNext\
 │  │  └─ SynthEngine.h/.cpp      ← 渲染循环、MIDI 分段、全局总线
 │  ├─ params\
 │  │  ├─ ParameterIDs.h          ← 全部参数 ID 常量（唯一命名来源）
-│  │  ├─ ParameterSpecs.h/.cpp   ← 78 个参数的规格表（范围/默认/单位/选项）
+│  │  ├─ ParameterSpecs.h/.cpp   ← 84 个参数的规格表（范围/默认/单位/选项）
 │  │  ├─ ParameterLayout.cpp     ← 生成 juce::AudioProcessorValueTreeState::ParameterLayout
 │  │  ├─ PresetSerializer.h/.cpp ← JSON 读写、自然值与工程值转换、版本迁移
 │  │  └─ PresetManager.h/.cpp    ← 预设文件、上一/下一个
@@ -245,7 +246,7 @@ E:\MinSynth-SubNext\
 
 - 唯一命名来源：`src/params/ParameterIDs.h`，全项目不得散落字符串字面量。
 - 参数规格表：`ParameterSpecs` 为每个参数定义 ID、显示名、类型、范围、步进、默认值、单位、是否对数、选项键列表。
-- 共 **78 个参数**，全部注册到 `juce::AudioProcessorValueTreeState`（包括 7 个调制源的 Destination / Depth 与 FX1 / FX2 的全部参数）。v1.0 中 APVTS 供原生界面与预设使用；后续加入 VST3 时全部参数自动暴露为宿主自动化参数。完整清单与范围见 `docs/ui-controls.md`。
+- 共 **84 个参数**，全部注册到 `juce::AudioProcessorValueTreeState`（包括 8 个调制源的 Destination / Depth 与 FX1 / FX2 的全部参数）。v1.0 中 APVTS 供原生界面与预设使用；后续加入 VST3 时全部参数自动暴露为宿主自动化参数。完整清单与范围见 `docs/ui-controls.md`。
 - 参数分类：
   - 浮点连续参数：`AudioParameterFloat`（线性或对数范围，`NormalisableRange` 自定义对称/对数映射；显示字符串给单位）。
   - 整数离散参数：`AudioParameterInt`（Octave、Semi）。
@@ -271,9 +272,9 @@ E:\MinSynth-SubNext\
   - 全局：`voiceMode`、`ampEnvTrigger`、`pitchBendRange`、`bpm`、`masterVolumeDb`。
   - OSC1 / OSC2 / Noise 全部参数。
   - HPF / LPF 全部参数。
-  - Amp EG、EG2 全部参数。
+  - Amp EG、EG2、EG3 全部参数。
   - LFO1 / LFO2 全部参数。
-  - 7 个调制源各自的 `destination` 与 `depthNorm`；块首预计算每个源的有效标志与 `depthScaled = depthNorm × targetFullScale[destination]`（Destination 为 None 时 depthScaled = 0）。
+  - 8 个调制源各自的 `destination` 与 `depthNorm`；块首预计算每个源的有效标志与 `depthScaled = depthNorm × targetFullScale[destination]`（Destination 为 None 时 depthScaled = 0）。
   - FX1 当前模式与该模式参数；FX2 全部参数。
 - 引擎测试可以直接构造 `EngineParams`，不依赖 APVTS 或 JUCE 处理器；这是离线渲染与单元测试的基础。
 
@@ -348,9 +349,9 @@ H1 要求切换到某个模式时，该模式参数重置为默认值。实现�
 | :--- | :--- |
 | `SynthEngine` | 实现 `processBlock` 的引擎侧逻辑：读取 `EngineParams`、构建参数快照、按 MIDI 采样时间分段渲染、汇总声部、调用 Fx1 / Fx2 / MasterStage。不依赖 JUCE 处理器。 |
 | `VoiceManager` | 16 个预分配 Voice；处理 Note On / Off、Sustain、Mono / Legato 音符栈、窃音与淡出；维护每个 Voice 的 note 与 age。 |
-| `Voice` | 每个声部的完整音频链与独立调制源状态（2 OSC、Noise、HPF、LPF、Amp EG、EG2、LFO×2、VCA、路由求值）。 |
+| `Voice` | 每个声部的完整音频链与独立调制源状态（2 OSC、Noise、HPF、LPF、Amp EG、EG2、EG3、LFO×2、VCA、路由求值）。 |
 | `ControllerState` | 全局控制器：ModWheel、Expression、Pitch Bend、Sustain 开关，平滑后的值供所有 Voice 使用。 |
-| `ModDestinations` | Destination 模式求值：按 7 个调制源的源值与各自 Destination / Depth 计算各目标调制和；提供自然单位换算常量。 |
+| `ModDestinations` | Destination 模式求值：按 8 个调制源的源值与各自 Destination / Depth 计算各目标调制和；提供自然单位换算常量。 |
 | `Fx1Processor` | 模式管理（Off / Chorus / Ensemble / Phaser）与对应 DSP 实例；模式切换重置默认值。 |
 | `Fx2Processor` | 立体声延迟及参数平滑、Link、Ping-Pong、Tone、同步计算。 |
 | `MasterStage` | Master Volume（dB 到线性、平滑）+ 软限幅。 |
@@ -421,7 +422,7 @@ Idle ──Note On──► Attack ──► Decay ──► Sustain
 ### 6.1 单采样处理顺序（每声部）
 
 1. 更新 LFO1 / LFO2 / EG2 / Amp EG 状态。
-2. `ModDestinations::evaluate`：取 7 个调制源的当前值与各自 `destination / depth`，累加各目标调制和。
+2. `ModDestinations::evaluate`：取 8 个调制源的当前值与各自 `destination / depth`，累加各目标调制和。
 3. 计算 OSC1 / OSC2 频率与相位步进，生成波形；生成噪声。
 4. 混合三路并乘 `1/3`，得到 `mix`。
 5. `mix → HPF → LPF`。
@@ -544,7 +545,7 @@ fc        = clamp(2^fcOct, 20, min(20000, 0.45 * sampleRate))
 
 ### 6.5 包络（E1、E3、E4、E5）
 
-Amp EG 与 EG2 共用同一个线性 ADSR 实现（`Adsr`），每声部独立实例。
+Amp EG、EG2 与 EG3（v1.2）共用同一个 ADSR 实现（`Adsr`），每声部独立实例。曲线为经典模拟风指数：Attack 线性上升；Decay / Release 为凸形指数衰减——ms 参数按「走完剩余距离的 90% / 降到起始值的 10%」解释，末端数值吸附（Decay 距 sustain < 0.001、Release 电平 < 1e-4）。
 
 | 参数 | 范围 | 默认（Amp / EG2） | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -553,7 +554,7 @@ Amp EG 与 EG2 共用同一个线性 ADSR 实现（`Adsr`），每声部独立�
 | Sustain | 0–100% | 100% / 100% | 保持电平。 |
 | Release | 1–10000 ms（对数） | 100 ms / 100 ms | Note Off 后从当前电平 → 0 的线性下降。 |
 
-- 曲线：**线性**（E1 的选择），不做指数变换，不提供 Curve 旋钮。
+- 曲线：**经典模拟风指数**（2026-12-16 变更，覆盖 E1 的线性选择）：Attack 保持线性；Decay / Release 指数衰减。不提供 Curve 旋钮。
 - 状态：`Idle`、`Attack`、`Decay`、`Sustain`、`Release`。每采样更新一次。
 - 斜率用每采样增量实现：`attackInc = 1 / (A_ms * 0.001 * sampleRate)`；Decay 负斜率 `(1 − S) / D`；Release 按当前电平与 `R` 计算到 0 的斜率（或 `level / releaseSamples`）。
 - **触发行为**：
@@ -585,7 +586,8 @@ vcaGain      = ampEnv * velocityGain * ampLevel * stealFadeGain
 | :--- | :--- | :--- | :--- | :--- |
 | LFO1 | 每声部独立 | −1..+1 | 逐采样 | Sine / Triangle / Square；自由 Hz 或 Tempo Sync；Key Sync。 |
 | LFO2 | 每声部独立 | −1..+1 | 逐采样 | 同上，独立参数。 |
-| EG2 | 每声部独立 | 0..+1 | 逐采样 | 线性 ADSR；Note On 重触发（Mono Legato 重叠按键不触发）。 |
+| EG2 | 每声部独立 | 0..+1 | 逐采样 | 指数 ADSR；Note On 重触发（Mono Legato 重叠按键不触发）。 |
+| EG3 | 每声部独立 | 0..+1 | 逐采样 | 指数 ADSR（v1.2 新增自由调制源）；触发规则与 EG2 相同。 |
 | Velocity | 每声部 | 0..+1 | Note On 锁存 | MIDI 力度 / 127。 |
 | ModWheel | 全局（通道） | 0..+1 | 平滑 | CC1 / 127。 |
 | Expression | 全局（通道） | 0..+1 | 平滑 | CC11 / 127。 |
@@ -615,7 +617,7 @@ vcaGain      = ampEnv * velocityGain * ampLevel * stealFadeGain
 - 每声部独立：16 个声部各自计算；Key Sync 关闭时相位在各声部内持续运行（初始化时从 0 开始，不因 Note On 重置）。
 - Tempo 来源见 8.5。
 
-### 7.3 Destination 模式（7 个调制源；G1 / G2 经本次变更修订）
+### 7.3 Destination 模式（8 个调制源；G1 / G2 经本次变更修订）
 
 本次需求变更把原“8 个固定路由槽”简化为 **每源单目标的 Destination 模式**（2026-12-14）：每个调制源只有 1 个 Destination 与 1 个 Modulation 深度；不再有全局槽位表，也没有 Source / Target 组合的中间层。
 
@@ -633,9 +635,9 @@ vcaGain      = ampEnv * velocityGain * ampLevel * stealFadeGain
 - **Depth**：浮点 −1..+1（归一化），默认 0；符号决定方向（反相）。UI 显示为当前 Destination 的自然单位；Destination 为 None 时显示 `—` 并禁用 Depth 控件（内部值保留；切换 Destination 时归一化 Depth 不变，显示单位随目标变化）。
 - **音色面板位置**：LFO1、LFO2、EG2 的 Destination 与 Modulation 深度控件放在各自面板上；Velocity、ModWheel、Expression、Keytrack 放在 Controllers（演奏 / 控制源）区域，各有一对 Destination + Modulation 控件（Velocity 的 Amp Velocity Sensitivity 是独立的内置 VCA 灵敏度，不是路由）。
 - **纯加法**：最终目标调制 = 所有有效源 `sourceValue × depthNorm × targetFullScale` 之和；多源同目标时相加后钳制。不支持 Via / 乘法（G6）。
-- **逐采样求值**（G5）：在 Voice 的每个采样点，先更新 LFO / EG，再按 7 个源的当前值与配置累加目标调制和，再送入 DSP 目标。块首预计算 `dest[i]` 与 `depthScaled[i] = depthNorm[i] × targetFullScale[dest[i]]`；`dest[i] == None` 或 `depthScaled[i] == 0` 的源跳过。
-- 7 个源的 `destination` 与 `depth` 都是 APVTS 参数（v1.0 供原生界面与预设使用；后续 VST3 可被宿主自动化，J3）；Init 预设所有源 Destination = None、Depth = 0（G7）。
-- **与旧 8 槽方案的差别**：同一个源不能再同时指向两个目标；需要“一个 LFO 同时扫音高和滤波”时使用 LFO2 或其他源。最大同时生效的调制路径为 7 条（每个源 1 条）。参数总数因此从 88 降为 78（移除 24 个路由参数，新增 14 个 Destination / Depth 参数）。
+- **逐采样求值**（G5）：在 Voice 的每个采样点，先更新 LFO / EG，再按 8 个源的当前值与配置累加目标调制和，再送入 DSP 目标。块首预计算 `dest[i]` 与 `depthScaled[i] = depthNorm[i] × targetFullScale[dest[i]]`；`dest[i] == None` 或 `depthScaled[i] == 0` 的源跳过。
+- 8 个源的 `destination` 与 `depth` 都是 APVTS 参数（v1.0 供原生界面与预设使用；后续 VST3 可被宿主自动化，J3）；Init 预设所有源 Destination = None、Depth = 0（G7）。
+- **与旧 8 槽方案的差别**：同一个源不能再同时指向两个目标；需要“一个 LFO 同时扫音高和滤波”时使用 LFO2 或其他源。最大同时生效的调制路径为 8 条（每个源 1 条）。参数总数 84（2026-12-14 Destination 化后为 78；2026-12-16 EG3 加入 +6）。
 
 ### 7.4 调制目标与自然单位（G3、G4）
 
@@ -664,15 +666,15 @@ vcaGain      = ampEnv * velocityGain * ampLevel * stealFadeGain
 
 ### 7.5 每声部与全局源
 
-- 每声部独立：LFO1、LFO2、EG2、Velocity、Keytrack 在各自 Voice 内求值，因此 16 个声部可以拥有不同相位和包络进程。
+- 每声部独立：LFO1、LFO2、EG2、EG3、Velocity、Keytrack 在各自 Voice 内求值，因此 16 个声部可以拥有不同相位和包络进程。
 - 全局：ModWheel、Expression 由 `ControllerState` 平滑后广播给所有 Voice；Pitch Bend 也由 `ControllerState` 平滑后加到所有 Voice 的 Global Pitch。
 - 在 Mono / Legato 下只有一个 Voice，语义相同；在 Poly 下，全局源的贡献在所有活跃声部中一致。
 
 ### 7.6 性能
 
-- 16 声部 × 7 个源 × 48 kHz ≈ 5.4M 次源求值/秒；加上 2 LFO、2 EG、2 振荡器、2 滤波器，现代桌面 CPU 余量很大。
+- 16 声部 × 8 个源 × 48 kHz ≈ 6.1M 次源求值/秒；加上 2 LFO、3 EG、2 振荡器、2 滤波器，现代桌面 CPU 余量很大。
 - 所有状态数组在 `prepareToPlay` 预分配，音频线程不分配内存。
-- 块首预计算 7 个源的 `dest[i]` 与 `depthScaled[i]`；Destination 为 None 或 Depth 为 0 的源在逐采样循环中跳过。
+- 块首预计算 8 个源的 `dest[i]` 与 `depthScaled[i]`；Destination 为 None 或 Depth 为 0 的源在逐采样循环中跳过。
 
 ---
 
@@ -776,7 +778,7 @@ softLimit(x):
 ### 9.2 阶段
 
 1. **阶段 UI-0（已交付）**：`docs/ui-controls.md` 控件与参数清单，作为 v1.0 原生功能界面与后续 FigCraft 设计稿的共同依据。
-2. **阶段 UI-1（归入 v2）**：用 JUCE 内置控件搭出分组面板覆盖 78 个参数。v1.0 实际以预设栏 + JUCE Generic 参数界面交付（M5 验收通过），分组界面待 v2 GUI 重制实现。
+2. **阶段 UI-1（归入 v2）**：用 JUCE 内置控件搭出分组面板覆盖 84 个参数。v1.0 实际以预设栏 + JUCE Generic 参数界面交付（M5 验收通过），分组界面待 v2 GUI 重制实现。
    - 建议分组：Global / Preset、OSC1、OSC2、Noise、HPF、LPF、Amp、EG2、LFO1、LFO2、Controllers（Velocity / ModWheel / Expression / Keytrack 的 Destination / Depth）、FX1、FX2、Master。
    - LFO1 / LFO2 / EG2 面板各自带 Destination 与 Modulation 深度控件；FX1 按当前模式显示对应参数组；调制深度按当前 Destination 显示自然单位。
    - Standalone 界面：预设上一个 / 下一个 / 保存 / 加载入口；音频设备设置使用 JUCE Standalone 的标准入口。（屏幕键盘已取消，硬件 MIDI 键盘直连。）
@@ -809,12 +811,12 @@ softLimit(x):
 | `OscillatorTests` | 5 档波形输出范围；频率 / 周期精度；Note On 相位重置；PolyBLEP 对锯齿 / 脉冲的修正（与 naive 对比高频混叠能量下降）；无 NaN / Inf；极端音高钳制。 |
 | `NoiseTests` | White / Pink 输出在范围内、无直流；不同声部种子不同；切换 White/Pink 状态行为；Peak / RMS 合理。 |
 | `FilterTests` | HPF / LPF 幅频响应（多个 Cutoff、Resonance、采样率）；Keytrack 100% 的八度跟随；快速调制稳定；Res 100 自激有界且输出有限；无 Drive。 |
-| `EnvelopeTests` | 线性 Attack / Decay / Sustain / Release 时间与电平；Reset vs Legato 重触发；Release 中再次触发；零 / 极值参数；采样率无关。 |
+| `EnvelopeTests` | Attack 线性；Decay / Release 指数（90% 时长语义、末端吸附）；Reset vs Legato 重触发；Release 中再次触发；采样率无关。 |
 | `LfoTests` | 三种波形值；自由 Hz 与 6 档同步频率（给定 BPM）；Key Sync 开 / 关的相位；每声部独立。 |
-| `ModulationTests` | 7 个源各自仅有一个 Destination 与 Depth；11 个目标的满量程换算；多源指向同一目标时相加与钳制；Destination 为 None / Depth 为 0 跳过；逐采样求值；无 Via / 乘法；Keytrack 源公式；全局源共享；切换 Destination 不改变 Depth 归一化值。 |
+| `ModulationTests` | 8 个源各自仅有一个 Destination 与 Depth；11 个目标的满量程换算；多源指向同一目标时相加与钳制；Destination 为 None / Depth 为 0 跳过；逐采样求值；无 Via / 乘法；Keytrack 源公式；全局源共享；切换 Destination 不改变 Depth 归一化值。 |
 | `VoiceManagerTests` | Poly 16 声部分配；窃音优先级（先 Release 再最老）；3 ms 淡出；同音复音；Mono Last-Note 栈；Legato 不重触发；Sustain 延迟释放；All Notes Off。 |
 | `EffectsTests` | FX1 四模式输出有限、Off 直通、模式切换参数重置默认值；Chorus / Ensemble 调制延迟；Phaser 6 级全通与反馈限幅；Delay 左右时间、Link、Ping-Pong、Feedback 封顶、Tone 低通、Tempo Sync 时间换算。 |
-| `SerializationTests` | 78 个参数 JSON 往返一致；缺失填默认、未知忽略、非法回退；版本迁移入口；处理器状态与预设结构；预设文件保存 / 读取。 |
+| `SerializationTests` | 84 个参数 JSON 往返一致；缺失填默认、未知忽略、非法回退；版本迁移入口；处理器状态与预设结构；预设文件保存 / 读取。 |
 | `ParameterLayoutTests` | 参数 ID 唯一；数量 78；选项键与 `ParameterSpecs` 一致；全部注册为可自动化的 APVTS 参数（v1.0 在 Standalone 内验证参数读写，后续 VST3 暴露给宿主）；范围 / 默认值匹配 `ui-controls.md`。 |
 
 ### 10.2 无 GUI 离线渲染测试

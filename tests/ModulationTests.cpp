@@ -96,7 +96,7 @@ private:
         setRoute(mw, ModSource::ModWheel, ModDestination::LpfCutoff, 3.0f / 8.0f);
         ModPrecompute preMw;
         preMw.prepare(mw);
-        const float mwSources[kNumModSources] = { 0, 0, 0, 0, 1, 0, 0 };
+        const float mwSources[kNumModSources] = { 0, 0, 0, 0, 0, 1, 0, 0 }; // ModWheel（index 5）
         ModSums sumsMw;
         preMw.evaluate(mwSources, sumsMw);
         expect(std::fabs(sumsMw.lpfCutoffOct - 3.0f) < 1.0e-6f);
@@ -106,7 +106,7 @@ private:
         setRoute(neg, ModSource::Velocity, ModDestination::AmpLevel, -0.25f);
         ModPrecompute preNeg;
         preNeg.prepare(neg);
-        const float vSources[kNumModSources] = { 0, 0, 0, 1, 0, 0, 0 };
+        const float vSources[kNumModSources] = { 0, 0, 0, 0, 1, 0, 0, 0 }; // Velocity（index 4）
         ModSums sumsNeg;
         preNeg.evaluate(vSources, sumsNeg);
         expect(std::fabs(sumsNeg.ampLevelPct + 25.0f) < 1.0e-5f);

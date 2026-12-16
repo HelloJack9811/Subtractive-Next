@@ -105,6 +105,14 @@ const std::vector<ParamSpec>& parameterSpecs()
         ROW_CHOICE(kEg2Destination, "Destination", kDestinationOptions, 12, 0),
         ROW_FLOAT (kEg2Depth,   "Modulation", -1.0, 1.0, 0.0, kLin, ""),
 
+        // ---- EG3（6，v1.2：自由调制源，与 EG2 同规格） ----
+        ROW_FLOAT (kEg3Attack,  "Attack",  1.0, 10000.0, 5.0, kLog, "ms"),
+        ROW_FLOAT (kEg3Decay,   "Decay",   1.0, 10000.0, 300.0, kLog, "ms"),
+        ROW_FLOAT (kEg3Sustain, "Sustain", 0.0, 100.0, 100.0, kLin, "%"),
+        ROW_FLOAT (kEg3Release, "Release", 1.0, 10000.0, 100.0, kLog, "ms"),
+        ROW_CHOICE(kEg3Destination, "Destination", kDestinationOptions, 12, 0),
+        ROW_FLOAT (kEg3Depth,   "Modulation", -1.0, 1.0, 0.0, kLin, ""),
+
         // ---- LFO 1（7） ----
         ROW_CHOICE(kLfo1Shape,      "Shape",      kLfoShapeOptions, 3, 0),
         ROW_FLOAT (kLfo1Rate,       "Rate",       0.01, 50.0, 5.0, kLog, "Hz"),

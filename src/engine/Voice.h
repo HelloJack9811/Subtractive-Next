@@ -102,7 +102,7 @@ private:
     dsp::Oscillator osc1_, osc2_;
     dsp::Noise noise_;
     dsp::SvfFilter hpf_, lpf_;
-    dsp::Adsr ampEg_, eg2_;
+    dsp::Adsr ampEg_, eg2_, eg3_;
     dsp::Lfo lfo1_, lfo2_;
 };
 

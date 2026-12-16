@@ -12,7 +12,7 @@ namespace subnext::params {
 class PresetSerializer
 {
 public:
-    static constexpr int kCurrentVersion = 1;
+    static constexpr int kCurrentVersion = 2; // v2：新增 EG3（v1 预设加载时 EG3 缺省填默认）
 
     static juce::var serialize(juce::AudioProcessorValueTreeState& apvts,
                                const juce::String& name, const juce::String& format);
@@ -21,7 +21,7 @@ public:
     static bool deserialize(const juce::var& json, juce::AudioProcessorValueTreeState& apvts,
                             juce::String& outName);
 
-    // 版本迁移入口（当前 v1：无操作）。
+    // 版本迁移入口（v1 → v2：新增 EG3，缺省字段由默认值填充，无字段变换）。
     static void migrate(juce::var& json, int fromVersion);
 };
 

@@ -1,5 +1,5 @@
 // 参数布局与读取测试（架构 10.1 ParameterLayoutTests）：
-// 78 参数注册、ID 唯一、默认值 / 范围 / 选项键与 ParameterSpecs 一致、
+// 84 参数注册、ID 唯一、默认值 / 范围 / 选项键与 ParameterSpecs 一致、
 // 对数映射、全部可自动化；ParameterReader 的自然单位换算与离散跟随。
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -64,10 +64,10 @@ public:
 private:
     void testLayoutCompleteness()
     {
-        beginTest("layout: 78 params, unique ids, automatable, matches specs");
+        beginTest("layout: 84 params, unique ids, automatable, matches specs");
 
         DummyProcessor proc;
-        expect(proc.getNumParameters() == 78);
+        expect(proc.getNumParameters() == 84);
 
         std::set<std::string> seen;
         for (const auto& spec : subnext::params::parameterSpecs()) {
@@ -80,7 +80,7 @@ private:
             expect(param->isAutomatable()); // 全部可自动化（后续 VST3 暴露给宿主）
             expect(param->getName(64) == juce::String(spec.label));
         }
-        expect(seen.size() == 78);
+        expect(seen.size() == 84);
         expect(static_cast<int>(seen.size()) == subnext::params::kNumParameters);
     }
 

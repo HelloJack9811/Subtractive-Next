@@ -1,6 +1,9 @@
 #pragma once
-// 线性 ADSR（E1）：Amp EG 与 EG2 共用实现，每采样推进一次。
-// 触发行为（E3）：Reset 从 0 开始；Legato 从当前电平继续（不跳回 0）。
+// 经典模拟风 ADSR（v1.2）：
+// Attack 线性上升；Decay / Release 为凸形指数衰减——
+// 时间参数按「达到目标约 90% 的时长」解释（decayMs：距 sustain 的剩余距离缩到 10%；
+// releaseMs：电平降到起始值的 10%），末端数值吸附到目标，避免无限渐近。
+// 触发行为（E3）：Reset 从 0 开始；Legato 从当前电平继续（Attack 线性斜率不变）。
 
 namespace subnext::dsp {
 
@@ -32,7 +35,7 @@ public:
 private:
     double fs_ = 48000.0;
     float level_ = 0.0f;
-    float releaseInc_ = 0.0f;
+    float releaseG_ = 0.0f;
     AdsrState state_ = AdsrState::Idle;
 };
 

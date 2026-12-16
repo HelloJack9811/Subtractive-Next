@@ -32,10 +32,10 @@ private:
     // 因此这些辅助函数不能声明为 static。
     void testParameterIds()
     {
-        beginTest("parameter ids: count 78 and unique");
+        beginTest("parameter ids: count 84 and unique");
 
-        expect(subnext::params::kNumParameters == 78);
-        expect(sizeof(subnext::params::kParameterIds) / sizeof(const char*) == 78);
+        expect(subnext::params::kNumParameters == 84);
+        expect(sizeof(subnext::params::kParameterIds) / sizeof(const char*) == 84);
 
         std::set<std::string> unique;
         for (const char* id : subnext::params::kParameterIds) {
@@ -43,15 +43,15 @@ private:
             expect(juce::String(id).isNotEmpty());
             unique.insert(id);
         }
-        expectEquals((int) unique.size(), 78);
+        expectEquals((int) unique.size(), 84);
     }
 
     void testParameterSpecs()
     {
-        beginTest("parameter specs: draft covers exactly the 78 ids");
+        beginTest("parameter specs: draft covers exactly the 84 ids");
 
         const auto& specs = subnext::params::parameterSpecs();
-        expectEquals((int) specs.size(), 78);
+        expectEquals((int) specs.size(), 84);
 
         std::set<std::string> specIds;
         for (const auto& spec : specs) {
@@ -75,7 +75,7 @@ private:
                 expect(spec.minValue <= spec.defaultValue);
         }
 
-        expectEquals((int) specIds.size(), 78);
+        expectEquals((int) specIds.size(), 84);
 
         // 双向覆盖：ID 表与规格表完全一致。
         for (const char* id : subnext::params::kParameterIds)

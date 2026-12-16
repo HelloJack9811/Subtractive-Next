@@ -59,6 +59,10 @@ engine::EngineParams ParameterReader::read() const
     p.eg2.decayMs = raw(kEg2Decay);
     p.eg2.sustain = raw(kEg2Sustain) / 100.0f;
     p.eg2.releaseMs = raw(kEg2Release);
+    p.eg3.attackMs = raw(kEg3Attack);
+    p.eg3.decayMs = raw(kEg3Decay);
+    p.eg3.sustain = raw(kEg3Sustain) / 100.0f;
+    p.eg3.releaseMs = raw(kEg3Release);
 
     // LFO
     p.lfo1.shape = static_cast<LfoShape>(rawInt(kLfo1Shape));
@@ -81,6 +85,9 @@ engine::EngineParams ParameterReader::read() const
     };
     p.routing[static_cast<int>(ModSource::Eg2)] = {
         static_cast<ModDestination>(rawInt(kEg2Destination)), raw(kEg2Depth)
+    };
+    p.routing[static_cast<int>(ModSource::Eg3)] = {
+        static_cast<ModDestination>(rawInt(kEg3Destination)), raw(kEg3Depth)
     };
     p.routing[static_cast<int>(ModSource::Velocity)] = {
         static_cast<ModDestination>(rawInt(kVelocityDestination)), raw(kVelocityDepth)
@@ -158,6 +165,10 @@ engine::EngineParams ParameterReader::advance(const engine::EngineParams& target
     current_.eg2.decayMs = st(current_.eg2.decayMs, target.eg2.decayMs);
     current_.eg2.sustain = st(current_.eg2.sustain, target.eg2.sustain);
     current_.eg2.releaseMs = st(current_.eg2.releaseMs, target.eg2.releaseMs);
+    current_.eg3.attackMs = st(current_.eg3.attackMs, target.eg3.attackMs);
+    current_.eg3.decayMs = st(current_.eg3.decayMs, target.eg3.decayMs);
+    current_.eg3.sustain = st(current_.eg3.sustain, target.eg3.sustain);
+    current_.eg3.releaseMs = st(current_.eg3.releaseMs, target.eg3.releaseMs);
     current_.lfo1.rateHz = st(current_.lfo1.rateHz, target.lfo1.rateHz);
     current_.lfo2.rateHz = st(current_.lfo2.rateHz, target.lfo2.rateHz);
     for (int i = 0; i < kNumModSources; ++i)

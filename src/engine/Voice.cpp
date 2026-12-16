@@ -21,6 +21,7 @@ void Voice::prepare(double sampleRate)
     fs_ = sampleRate;
     ampEg_.setSampleRate(sampleRate);
     eg2_.setSampleRate(sampleRate);
+    eg3_.setSampleRate(sampleRate);
     markIdle();
 }
 
@@ -44,9 +45,10 @@ void Voice::triggerNoteOn(int note, float velocity01, const EngineParams& params
         lfo1_.reset();
     if (params.lfo2.keySync)
         lfo2_.reset();
-    // E3：Amp EG 按 Reset / Legato 重触发；EG2 恒从 0 重新开始（E4）。
+    // E3：Amp EG 按 Reset / Legato 重触发；EG2 / EG3 恒从 0 重新开始（E4）。
     ampEg_.trigger(params.amp.envTrigger == EnvTrigger::Legato);
     eg2_.trigger(false);
+    eg3_.trigger(false);
     // C8：噪声 PRNG 序列不重置（每次起音的噪声不完全相同）。
 }
 
@@ -62,6 +64,7 @@ void Voice::releaseEnvelopes(const EngineParams& params)
 {
     ampEg_.noteOff(params.amp.eg.releaseMs);
     eg2_.noteOff(params.eg2.releaseMs);
+    eg3_.noteOff(params.eg3.releaseMs);
 }
 
 void Voice::markIdle()
@@ -73,6 +76,7 @@ void Voice::markIdle()
     pendingNote_ = -1;
     ampEg_.reset();
     eg2_.reset();
+    eg3_.reset();
 }
 
 void Voice::beginSteal(int pendingNote, float pendingVelocity01)
@@ -90,11 +94,13 @@ float Voice::renderSample(const EngineParams& params, const ModPrecompute& mod,
     if (note_ < 0)
         return 0.0f;
 
-    // 1. 更新 LFO / EG2 / Amp EG（逐采样）。
+    // 1. 更新 LFO / EG2 / EG3 / Amp EG（逐采样）。
     ampEg_.process(params.amp.eg.attackMs, params.amp.eg.decayMs,
                    params.amp.eg.sustain, params.amp.eg.releaseMs);
     eg2_.process(params.eg2.attackMs, params.eg2.decayMs,
                  params.eg2.sustain, params.eg2.releaseMs);
+    eg3_.process(params.eg3.attackMs, params.eg3.decayMs,
+                 params.eg3.sustain, params.eg3.releaseMs);
     const float lfo1Rate = params.lfo1.sync ? dsp::lfoSyncedFreq(params.lfo1.division, params.bpm)
                                             : params.lfo1.rateHz;
     const float lfo2Rate = params.lfo2.sync ? dsp::lfoSyncedFreq(params.lfo2.division, params.bpm)
@@ -102,11 +108,12 @@ float Voice::renderSample(const EngineParams& params, const ModPrecompute& mod,
     const float lfo1Value = lfo1_.process(params.lfo1.shape, lfo1Rate, fs_);
     const float lfo2Value = lfo2_.process(params.lfo2.shape, lfo2Rate, fs_);
 
-    // 2. Destination 模式求值：7 源 ×（Destination, Depth），纯加法（7.3）。
+    // 2. Destination 模式求值：8 源 ×（Destination, Depth），纯加法（7.3）。
     const float sources[kNumModSources] = {
         lfo1Value,                                     // Lfo1
         lfo2Value,                                     // Lfo2
         eg2_.value(),                                  // Eg2（0..1 单极）
+        eg3_.value(),                                  // Eg3（0..1 单极，v1.2）
         velocity_,                                     // Velocity（Note On 锁存）
         ctrl.modWheel(),                               // ModWheel（全局平滑）
         ctrl.expression(),                             // Expression（全局平滑）

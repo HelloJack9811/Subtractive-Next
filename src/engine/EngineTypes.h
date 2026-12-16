@@ -25,8 +25,9 @@ enum class VoiceMode { Poly, Mono, Legato };
 enum class Fx1Mode { Off, Chorus, Ensemble, Phaser };
 
 // 调制源（7.1）：Destination 模式下每源 1 个 Destination + 1 个 Depth。
-enum class ModSource { Lfo1, Lfo2, Eg2, Velocity, ModWheel, Expression, Keytrack };
-constexpr int kNumModSources = 7;
+// v1.2：新增 Eg3（自由包络源，与 Eg2 同规格）。
+enum class ModSource { Lfo1, Lfo2, Eg2, Eg3, Velocity, ModWheel, Expression, Keytrack };
+constexpr int kNumModSources = 8;
 
 // 调制目标（7.4）：None + 11 个目标；Destination 模式下每个源单选其一。
 enum class ModDestination {

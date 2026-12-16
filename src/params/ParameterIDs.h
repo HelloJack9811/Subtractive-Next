@@ -1,7 +1,7 @@
 #pragma once
 // 全项目唯一的参数 ID 命名来源（M0 草案，与 docs/ui-controls.md 一致）。
 // 全项目不得散落参数 ID 字符串字面量；预设 JSON、APVTS、UI 绑定都引用这里的常量。
-// 参数总数：78。
+// 参数总数：84（v1.2 起含 EG3 的 6 个参数）。
 
 namespace subnext::params {
 
@@ -55,6 +55,14 @@ inline constexpr const char* kEg2Sustain     = "eg2.sustain";
 inline constexpr const char* kEg2Release     = "eg2.release";
 inline constexpr const char* kEg2Destination = "eg2.destination";
 inline constexpr const char* kEg2Depth       = "eg2.depth";
+
+// ---- EG3（6：4 包络 + Destination/Depth，v1.2 自由调制源） ----
+inline constexpr const char* kEg3Attack      = "eg3.attack";
+inline constexpr const char* kEg3Decay       = "eg3.decay";
+inline constexpr const char* kEg3Sustain     = "eg3.sustain";
+inline constexpr const char* kEg3Release     = "eg3.release";
+inline constexpr const char* kEg3Destination = "eg3.destination";
+inline constexpr const char* kEg3Depth       = "eg3.depth";
 
 // ---- LFO 1（7：5 基础 + Destination/Depth） ----
 inline constexpr const char* kLfo1Shape      = "lfo1.shape";
@@ -110,7 +118,7 @@ inline constexpr const char* kFx2Tone     = "fx2.tone";
 inline constexpr const char* kFx2Pingpong = "fx2.pingpong";
 
 // ---- 全集（78） ----
-inline constexpr int kNumParameters = 78;
+inline constexpr int kNumParameters = 84;
 inline constexpr const char* const kParameterIds[kNumParameters] = {
     // 全局
     kVoiceMode, kPitchBendRange, kGlobalBpm, kMasterVolume,
@@ -128,6 +136,8 @@ inline constexpr const char* const kParameterIds[kNumParameters] = {
     kAmpAttack, kAmpDecay, kAmpSustain, kAmpRelease, kAmpVelocity, kAmpLevel, kAmpEnvTrigger,
     // EG2
     kEg2Attack, kEg2Decay, kEg2Sustain, kEg2Release, kEg2Destination, kEg2Depth,
+    // EG3
+    kEg3Attack, kEg3Decay, kEg3Sustain, kEg3Release, kEg3Destination, kEg3Depth,
     // LFO 1
     kLfo1Shape, kLfo1Rate, kLfo1Sync, kLfo1Division, kLfo1KeySync, kLfo1Destination, kLfo1Depth,
     // LFO 2

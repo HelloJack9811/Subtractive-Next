@@ -28,8 +28,8 @@ struct ModSums {
 
 // 块首预计算：Destination 索引（None = -1）与 depthScaled = depthNorm × 满量程。
 struct ModPrecompute {
-    int destIndex[kNumModSources] = { -1, -1, -1, -1, -1, -1, -1 };
-    float depthScaled[kNumModSources] = { 0, 0, 0, 0, 0, 0, 0 };
+    int destIndex[kNumModSources] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    float depthScaled[kNumModSources] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
     void prepare(const EngineParams& params);
 

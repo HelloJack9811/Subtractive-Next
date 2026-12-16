@@ -6,7 +6,7 @@
 
 - `docs/requirements-answers.md`：需求问卷原始答案（63 项选择 + 3 条补充说明，全部视为已决）。
 - `docs/architecture.md`：系统架构与实现约束，是后续开发的唯一架构依据。
-- `docs/ui-controls.md`：完整控件与参数清单，供 v1.0 原生功能界面使用；FigCraft 设计稿与最终 UI 在 v1.0 功能验证通过后沿用。
+- `docs/ui-controls.md`：完整控件与参数清单（v1.2 起 84 个，含 EG3），供 Standalone 参数界面使用；界面分区 / FigCraft 归入 v2 GUI 重制。
 - `docs/diagrams/signal-flow.svg`、`docs/diagrams/modulation-and-control.svg`：矢量参考图。
 - `docs/requirements-grill.html`：需求问卷（Studio Press 版）。
 
@@ -44,6 +44,6 @@ https://github.com/PuArchitect/studio-press
 ## 工程约定（摘要）
 
 - 构建：CMake + JUCE 7.0.15-security（GPLv3 开源路径；源码已部署在 `third_party/JUCE/7.0.15-security`，也可由 `SUBNEXT_JUCE_DIR` 指定；不使用 MinSynth 的 JUCE 9.0.5 / AGPLv3），自写全部 DSP，不引第三方 DSP 库。
-- v1.0 目标：仅 Standalone + 原生功能界面（Windows x64）；试水版，VST3、FigCraft 设计稿 / 交互原型与最终自绘 UI 推迟到 v1.0 功能验证通过之后。
+- 版本现状：v1.0 已验收发布（GitHub `Subtractive-Next`）；v1.2 进行中——EG3 自由调制源 + 经典模拟风指数包络（Attack 线性，Decay / Release 指数 90% 语义）。VST3、界面分区、FigCraft 归入 v2 GUI 重制。
 - 许可：GPLv3（与 JUCE 7 的 GPLv3 开源路径兼容）；见 `docs/architecture.md` 第 0 节与第 13 节。
 - 音频线程禁止动态内存分配、加锁、文件 IO 与日志。

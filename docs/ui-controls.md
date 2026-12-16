@@ -1,7 +1,7 @@
 # SubNext 控件与参数清单
 
 > 用途：v1.0 原生功能界面（UI-1）的依据；后续 FigCraft 设计稿 / 交互原型与 `ParameterSpecs`、测试也以本清单为对照表。
-> 参数总数：**78 个 APVTS 参数**。v1.0 只交付 Standalone，参数在 Standalone 内通过原生界面控制并随预设保存；后续加入 VST3 时全部暴露为宿主自动化参数。
+> 参数总数：**84 个 APVTS 参数**（v1.2 起含 EG3）。v1.0 只交付 Standalone，参数在 Standalone 内通过原生界面控制并随预设保存；后续加入 VST3 时全部暴露为宿主自动化参数。
 > 调制路由：Destination 模式——每个调制源只有一个 Destination 与一个 Modulation 深度（见第 8 节）。
 > 归档：`docs/architecture.md` 第 4、6、7、8 节。
 
@@ -107,6 +107,19 @@
 | `eg2.release` | Release | 浮点（对数） | 1–10000 | 100 | ms | |
 | `eg2.destination` | Destination | 选项 | `None` + 11 个目标（见 8.1） | `None` | — | EG2 唯一的调制目标 |
 | `eg2.depth` | Modulation | 浮点 | −1.0 – +1.0（归一化，显示自然单位） | 0 | 随 Destination | 负值反相；Destination 为 None 时禁用并显示 `—` |
+
+---
+
+### 5.3 EG3（自由调制源，v1.2 新增）
+
+| 参数 ID | 界面标签 | 类型 | 范围 / 选项 | 默认 | 单位 | 备注 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `eg3.attack` | Attack | 浮点（对数） | 1–10000 | 5 | ms | 与 EG2 同规格；指数曲线 |
+| `eg3.decay` | Decay | 浮点（对数） | 1–10000 | 300 | ms | 90% 时长语义 |
+| `eg3.sustain` | Sustain | 浮点 | 0–100 | 100 | % | |
+| `eg3.release` | Release | 浮点（对数） | 1–10000 | 100 | ms | 90% 时长语义 |
+| `eg3.destination` | Destination | 选项 | `None` + 11 个目标（见 8.1） | `None` | — | EG3 唯一的调制目标 |
+| `eg3.depth` | Modulation | 浮点 | −1.0 – +1.0（归一化，显示自然单位） | 0 | 随 Destination | 负值反相；Destination 为 None 时禁用并显示 `—` |
 
 ---
 
@@ -272,11 +285,12 @@
 | LPF | 3 |
 | Amp | 7 |
 | EG2（4 + Destination/Depth） | 6 |
+| EG3（4 + Destination/Depth，v1.2） | 6 |
 | LFO 1（5 + Destination/Depth） | 7 |
 | LFO 2（5 + Destination/Depth） | 7 |
 | Controllers（4 源 × Destination/Depth） | 8 |
 | FX1 | 12 |
 | FX2 | 9 |
-| **合计** | **78** |
+| **合计** | **84** |
 
-`ParameterLayoutTests` 应断言：参数总数 78、ID 唯一、全部注册为可自动化的 APVTS 参数（v1.0 在 Standalone 内验证；后续 VST3 暴露给宿主）、每个参数的选项键与范围与本清单一致。
+`ParameterLayoutTests` 应断言：参数总数 84、ID 唯一、全部注册为可自动化的 APVTS 参数（v1.0 在 Standalone 内验证；后续 VST3 暴露给宿主）、每个参数的选项键与范围与本清单一致。
