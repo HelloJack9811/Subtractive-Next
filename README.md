@@ -49,7 +49,6 @@ build\Release\subnext_render.exe <输出目录>
 
 * 新增 EG3 自由调制源（与 EG2 同规格，含独立 Destination / Depth 路由）；调制源 7 → 8，参数 78 → 84
 * 全部包络（Amp EG / EG2 / EG3）改为经典模拟风指数曲线：Attack 保持线性，Decay / Release 为指数衰减，时间参数按「达到目标约 90% 的时长」解释，末端数值吸附；预设版本 v1 → v2 自动迁移（旧预设 EG3 填默认值）
-* README 重写（dexed 风格）
 
 #### v1.0（2026-12-15）
 
